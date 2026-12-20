@@ -1,0 +1,25 @@
+{
+  "name": "Money Manager Pro: টাকার হিসাব",
+  "short_name": "মানি ম্যানেজার",
+  "description": "ব্যক্তিগত ও পারিবারিক আয়-খরচ, দেনা-পাওনা, দোকানের বাকি ও কিস্তির হিসাব",
+  "lang": "bn",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./#/home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F4FA",
+  "theme_color": "#5B21B6",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "নতুন খরচ", "short_name": "খরচ", "url": "./#/home?add=expense", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "নতুন আয়", "short_name": "আয়", "url": "./#/home?add=income", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "রিপোর্ট", "short_name": "রিপোর্ট", "url": "./#/report", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
