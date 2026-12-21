@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WdKbrd1XIJV94nO0HL1AVDXq4GMljnhWnL3OF9jtsGQ=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P6Dcwx+eeOvqZwodXmcugaf6c66+TDYD9MNXqQCnPO0=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#F5F4FA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -935,6 +935,30 @@ label.mini .input{min-width:0;width:100%;min-height:44px;padding:0 10px}
 .shortcuts a:hover{border-color:var(--brand)}
 .note .note-link{color:#fff;font-size:18px;font-weight:600;text-decoration:underline;display:inline-flex;align-items:center;gap:4px}
 
+/* v8.1: মেনু in the bottom bar */
+.bottom-nav .nav-menu{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;color:var(--text-3);padding:6px 0;min-height:52px;justify-content:center;position:relative;background:none;border:0;font-family:inherit;cursor:pointer;transition:color .2s}
+.bottom-nav .nav-menu .ico{width:22px;height:22px}
+.bottom-nav .nav-menu[aria-current="page"]{color:var(--brand);font-weight:600}
+.bottom-nav .nav-menu[aria-current="page"]::after{content:'';position:absolute;bottom:4px;width:16px;height:3px;border-radius:3px;background:var(--gold)}
+.lab-sep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 2px 8px;font-size:13.5px;font-weight:600;color:var(--text-2)}
+.lab-sep .caption{font-weight:400}
+/* v8.1: the simple way */
+.mode-opts{display:grid;gap:10px}
+.mode-opts button{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:16px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;min-height:64px}
+.mode-opts button:hover,.mode-opts button:focus-visible{border-color:var(--brand)}
+.mode-opts .grow{display:flex;flex-direction:column;gap:3px}
+.mode-opts b{font-size:16px}
+.mm-day{display:flex;align-items:center;gap:8px}
+.mm-due:empty{display:none}
+.mm-due{margin:-6px 0 12px}
+.mm-photo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mm-thumb{width:72px;height:72px;border-radius:12px;overflow:hidden;border:1px solid var(--border);padding:0;background:var(--surface-2);cursor:zoom-in}
+.mm-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.mm-full{display:block;width:100%;height:auto;border-radius:12px}
+.memo-row{padding:0 8px 0 0;gap:0}
+.memo-row .memo-main{display:flex;align-items:center;gap:12px;padding:12px 6px 12px 14px;min-height:66px;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.pl-row.sub{font-size:13.5px;color:var(--text-2);padding-left:14px}
+
 </style>
 </head>
 <body>
@@ -944,7 +968,7 @@ label.mini .input{min-width:0;width:100%;min-height:44px;padding:0 10px}
 'use strict';
 /* ================= Utilities ================= */
 const APP_NAME = 'Money Manager Pro';
-const APP_VERSION = '8.0';
+const APP_VERSION = '8.1';
 /** Screen pixels per page pixel inside el (the text-size setting zooms the page). */
 const zoomOf = el => { const w = el && el.offsetWidth; return (w && el.getBoundingClientRect().width / w) || 1; };
 const SCHEMA = 7;
@@ -1472,8 +1496,8 @@ const EXTRA_INC = [
 const FOR_OPTIONS = [
   { id: 'family', label: 'সংসার', long: 'পারিবারিক বাজার ও সংসার', icon: '🛒', ic: 'house', color: '#ea580c' },
   { id: 'self', label: 'নিজে', long: 'নিজের খরচ', icon: '👤', ic: 'user-round', color: '#6d28d9' },
-  { id: 'business', label: 'ব্যবসা', long: 'ব্যবসার খরচ', icon: '💼', ic: 'briefcase', color: '#0e7490' },
   { id: 'member', label: 'সদস্য', long: 'পরিবারের সদস্যের জন্য', icon: '👨‍👩‍👧', ic: 'users', color: '#059669' },
+  { id: 'business', label: 'ব্যবসা', long: 'ব্যবসার খরচ', icon: '💼', ic: 'briefcase', color: '#0e7490' }, // v8.1: last in the personal panel
 ];
 const TYPE_IDS = FOR_OPTIONS.map(f => f.id);
 const V6_TYPE = { family_bazar: 'family', personal: 'self', business: 'business', member: 'member' };
@@ -1631,7 +1655,7 @@ const ORDER_SRC = { fb: 'Facebook', wa: 'WhatsApp', web: 'ওয়েবসা�
 const COURIER_NAMES = ['Pathao', 'Steadfast', 'RedX', 'Paperfly', 'eCourier', 'Sundarban'];
 
 function emptyBiz() {
-  return { v: 1, seq: 1, prefs: { name: '', dchg: { city: 0, sub: 0, out: 0 }, late: { city: 5, out: 10 }, wallets: [], ad: { rate: 0, vat: 1500 }, opened: '' }, products: [], couriers: [], orders: [], settles: [], purchases: [], pseq: 1 };
+  return { v: 1, seq: 1, prefs: { name: '', dchg: { city: 0, sub: 0, out: 0 }, late: { city: 5, out: 10 }, wallets: [], ad: { rate: 0, vat: 1500 }, opened: '', mode: '' }, products: [], couriers: [], orders: [], settles: [], purchases: [], pseq: 1, memos: [], mseq: 1, sends: [] };
 }
 const bizStr = (v, n) => String(v == null ? '' : v).slice(0, n).trim();
 const bizInt = (v, min = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(min, n) : min; };
@@ -1668,7 +1692,19 @@ function cleanOrder(o) {
   };
 }
 function cleanSettle(s) {
-  return { id: bizStr(s.id, 40) || uid('s'), courier: bizStr(s.courier, 40), date: bizDate(s.date) || today(), wallet: bizStr(s.wallet, 40), exp: bizSigned(s.exp), got: bizSigned(s.got), orders: (Array.isArray(s.orders) ? s.orders : []).map(x => bizStr(x, 40)).filter(Boolean), open: bizSigned(s.open), fee: bizInt(s.fee), txn: bizStr(s.txn, 40), note: bizStr(s.note, 200) };
+  return { id: bizStr(s.id, 40) || uid('s'), courier: bizStr(s.courier, 40), date: bizDate(s.date) || today(), wallet: bizStr(s.wallet, 40), exp: bizSigned(s.exp), got: bizSigned(s.got), orders: (Array.isArray(s.orders) ? s.orders : []).map(x => bizStr(x, 40)).filter(Boolean), open: bizSigned(s.open), fee: bizInt(s.fee), txn: bizStr(s.txn, 40), note: bizStr(s.note, 200),
+    // v8.1, the simple way: a payment against parcels handed over in bulk (no orders): charges and returns as totals
+    simple: !!s.simple, n: bizInt(s.n), chg: { d: bizInt((s.chg || {}).d), cod: bizInt((s.chg || {}).cod), r: bizInt((s.chg || {}).r), o: bizInt((s.chg || {}).o) },
+    ret: { n: bizInt((s.ret || {}).n), amt: bizInt((s.ret || {}).amt) } };
+}
+/** A shop's memo from a market trip: only the total matters, paid now, later or part of each; its photo is kept apart. */
+function cleanMemo(x) {
+  return { id: bizStr(x.id, 40) || uid('mm'), no: bizInt(x.no, 1) || 1, date: bizDate(x.date) || today(), shop: bizStr(x.shop, 60), ref: bizStr(x.ref, 40), amount: bizInt(x.amount),
+    paid: bizInt(x.paid), wallet: bizStr(x.wallet, 40), txn: bizStr(x.txn, 40), debt: bizStr(x.debt, 40), photo: bizStr(x.photo, 40), note: bizStr(x.note, 200) };
+}
+/** Parcels handed to a courier in one go: how many, and the total the courier is to collect. */
+function cleanSend(x) {
+  return { id: bizStr(x.id, 40) || uid('sd'), date: bizDate(x.date) || today(), courier: bizStr(x.courier, 40), n: bizInt(x.n), amount: bizInt(x.amount), note: bizStr(x.note, 200) };
 }
 /** Validate and repair business data from storage or a backup. Unknown or broken parts are dropped, never guessed. */
 function cleanBiz(src) {
@@ -1682,6 +1718,8 @@ function cleanBiz(src) {
     wallets: (Array.isArray(p.wallets) ? p.wallets : []).map(x => bizStr(x, 40)).filter(Boolean),
     ad: { rate: bizInt((p.ad || {}).rate), vat: p.ad && p.ad.vat != null ? bizPct(p.ad.vat) : 1500 },
     opened: bizDate(p.opened) || '', // when the opening balances were last saved
+    // v8.1: how this business keeps its books: 'simple' (memos and parcels) or 'detail' (orders and products); '' = not chosen yet
+    mode: ['simple', 'detail'].includes(p.mode) ? p.mode : (Array.isArray(src.orders) && src.orders.length ? 'detail' : ''),
   };
   const uniq = (arr, clean) => { const seen = new Set(); return (Array.isArray(arr) ? arr : []).filter(x => x && typeof x === 'object').map(clean).filter(x => !seen.has(x.id) && seen.add(x.id)); };
   b.products = uniq(src.products, cleanProduct);
@@ -1691,6 +1729,9 @@ function cleanBiz(src) {
   b.seq = Math.max(bizInt(src.seq, 1), ...b.orders.map(o => o.no + 1), 1);
   b.purchases = uniq(src.purchases, cleanPurchase); // v8.0; older backups have none
   b.pseq = Math.max(bizInt(src.pseq, 1), ...b.purchases.map(x => x.no + 1), 1);
+  b.memos = uniq(src.memos, cleanMemo); // v8.1
+  b.mseq = Math.max(bizInt(src.mseq, 1), ...b.memos.map(x => x.no + 1), 1);
+  b.sends = uniq(src.sends, cleanSend).filter(x => x.courier);
   return b;
 }
 /** A stock purchase: the goods, what it cost to bring them in, and how it was paid (now, later, or part of each). */
@@ -1700,7 +1741,7 @@ function cleanPurchase(x) {
   return { id: bizStr(x.id, 40) || uid('pu'), no: bizInt(x.no, 1) || 1, date: bizDate(x.date) || today(), supplier: bizStr(x.supplier, 60), items, extra: bizInt(x.extra),
     paid: bizInt(x.paid), wallet: bizStr(x.wallet, 40), txn: bizStr(x.txn, 40), debt: bizStr(x.debt, 40), note: bizStr(x.note, 200) };
 }
-const bizHasData = b => !!(b && (b.orders.length || b.products.length || b.couriers.length || b.settles.length || (b.purchases || []).length || b.prefs.name));
+const bizHasData = b => !!(b && (b.orders.length || b.products.length || b.couriers.length || b.settles.length || (b.purchases || []).length || (b.memos || []).length || (b.sends || []).length || b.prefs.name));
 
 /* ---- 20-store.js ---- */
 /* ================= Store ================= */
@@ -1843,6 +1884,45 @@ function bizPersist(b) {
 }
 /** Resolves when every pending business write has finished (used before a restore and by tests). */
 function bizFlush() { return bizChain; }
+
+/* ---------- v8.1: memo photos, kept apart from the business data so every save stays small ---------- */
+const PH_KEY = id => 'ph:' + id;
+async function bizPhotoPut(id, data) {
+  if (bizWhere !== 'idb') throw new UserError('এই ব্রাউজারে ছবি রাখা যাচ্ছে না; ছবি ছাড়া সংরক্ষণ করুন।');
+  await bizIdb('readwrite', s => s.put(data, PH_KEY(id)));
+}
+function bizPhotoGet(id) { return id && bizWhere === 'idb' ? bizIdb('readonly', s => s.get(PH_KEY(id))).catch(() => null) : Promise.resolve(null); }
+async function bizPhotosFor(ids) { const out = {}; for (const id of ids) { const d = await bizPhotoGet(id); if (d) out[id] = d; } return out; }
+/** Photos from a backup file: only well-formed pictures under fair names are written. */
+async function bizPhotosPutAll(map) {
+  if (!map || typeof map !== 'object' || bizWhere !== 'idb') return 0; let n = 0;
+  for (const [id, d] of Object.entries(map)) { if (!/^[\w-]{1,40}$/.test(id) || typeof d !== 'string' || d.length > 4e6 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d)) continue; await bizIdb('readwrite', s => s.put(d, PH_KEY(id))); n++; }
+  return n;
+}
+/** Photos no memo uses any more (after a delete or an undo) are dropped when the app opens. */
+async function bizPhotoCleanup() {
+  if (bizWhere !== 'idb') return;
+  const keys = await bizIdb('readonly', s => s.getAllKeys());
+  const used = new Set((B().memos || []).map(m => m.photo).filter(Boolean));
+  const drop = (keys || []).filter(k => typeof k === 'string' && k.startsWith('ph:') && !used.has(k.slice(3)));
+  if (drop.length) await bizIdb('readwrite', s => { let r; for (const k of drop) r = s.delete(k); return r; });
+}
+/** A memo photo: long side 1280 px, JPEG, so the writing stays readable but small. */
+function readMemoPhoto(file) {
+  return new Promise((res, rej) => {
+    if (!file || !/^image\//.test(file.type)) { rej(new UserError('ছবির ফাইল বেছে নিন')); return; }
+    if (file.size > 25 * 1024 * 1024) { rej(new UserError('ছবিটি অনেক বড় (২৫ MB-এর বেশি)')); return; }
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.68));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new UserError('ছবিটি খোলা যায়নি')); };
+    img.src = url;
+  });
+}
 
 /* ---- 30-ledger.js ---- */
 /* ================= Ledger: every number in the app comes from here ================= */
@@ -2132,8 +2212,14 @@ function courierDues() {
     r.due += oCourierDue(o); r.orders.push(o); const d = o.doneAt || o.date; if (!r.oldest || d < r.oldest) r.oldest = d;
     m.set(o.courier, r);
   }
+  // the simple way: parcels handed over in bulk, less what each payment settled (cash, charges, returned parcels)
+  for (const x of B().sends || []) { const r = m.get(x.courier); if (!r) continue; r.due += x.amount; r.sent = (r.sent || 0) + x.amount; r.sentN = (r.sentN || 0) + x.n; if (!r.oldest || x.date < r.oldest) r.oldest = x.date; }
+  for (const s of B().settles) { if (!s.simple) continue; const r = m.get(s.courier); if (!r) continue; const done = settleSimpleTotal(s); r.due -= done; r.settled = (r.settled || 0) + done; r.doneN = (r.doneN || 0) + s.n + s.ret.n; }
   return m;
 }
+const chgTotal = s => s.chg ? s.chg.d + s.chg.cod + s.chg.r + s.chg.o : 0;
+/** What one simple payment settles: the cash, what the courier kept, and the parcels that came back. */
+const settleSimpleTotal = s => s.got + chgTotal(s) + (s.ret ? s.ret.amt : 0);
 const totalCourierDue = () => sum([...courierDues().values()], r => r.due);
 
 /* ---------- business wallets ---------- */
@@ -2157,12 +2243,14 @@ function bizPnl(from, to) {
   const exp = state.txns.filter(t => t.kind === 'expense' && t.for === 'business' && t.role !== 'biz' && t.date >= from && t.date <= to);
   const ads = sum(exp.filter(t => t.cat === 'biz_marketing'), t => t.amount);
   const other = sum(exp.filter(t => t.cat !== 'biz_marketing'), t => t.amount);
-  const net = gross - ads - other;
+  // v8.1: sales outside orders (hand to hand, at a shop) and other business income written from the business panel
+  const otherInc = sum(state.txns.filter(t => t.kind === 'income' && t.for === 'business' && !t.role && t.date >= from && t.date <= to), t => t.amount);
+  const net = gross - ads - other + otherInc;
   const bw = bizWalletIds();
   const draw = sum(state.txns.filter(t => t.kind === 'transfer' && t.date >= from && t.date <= to && bw.has(t.wallet) && !bw.has(t.toWallet)), t => t.amount);
   const shipped = deliv.length + ret.length;
   const partial = deliv.filter(o => o.partial).length;
-  return { deliv, ret, canc, sales, dchg, kept, cogs, courier: courier + payFee, damaged, shortfall, gross, ads, other, net, draw, shipped, partial, exp,
+  return { deliv, ret, canc, sales, dchg, kept, cogs, courier: courier + payFee, damaged, shortfall, gross, ads, other, otherInc, net, draw, shipped, partial, exp,
     retRate: shipped ? Math.round(ret.length / shipped * 1000) / 10 : null,
     adPerOrder: ads && deliv.length ? Math.round(ads / deliv.length) : null, salesPerAd: ads ? Math.round((sales + dchg) / ads * 100) / 100 : null };
 }
@@ -2268,6 +2356,49 @@ function bizCostRows(p) {
   if (p.cogs) rows.push({ id: 'cogs', label: 'বিক্রি হওয়া মালের দাম', color: '#0e7490', ic: 'package', amount: p.cogs });
   if (p.courier) rows.push({ id: 'courier', label: 'কুরিয়ার চার্জ', color: '#d97706', ic: 'truck', amount: p.courier });
   if (p.damaged + p.shortfall > 0) rows.push({ id: 'loss', label: 'নষ্ট মাল ও কম পাওয়া', color: '#dc2626', ic: 'alert', amount: p.damaged + Math.max(0, p.shortfall) });
+  const m = new Map(); for (const t of p.exp) m.set(t.cat || 'misc', (m.get(t.cat || 'misc') || 0) + t.amount);
+  for (const [id, amount] of m) { const c = catById('expense', id) || anyCat(id); rows.push({ id: 'c:' + id, label: c ? c.label : 'অন্যান্য', color: c ? c.color : '#6b7280', ic: catIc(c), amount }); }
+  return rows;
+}
+
+/** How this business keeps its books; until chosen, the simple way. */
+const bizMode = () => (B().prefs && B().prefs.mode) || 'simple';
+
+/* ---------- v8.1, the simple way: memos, parcels handed over in bulk, payments with charges ---------- */
+const memoById = id => (B().memos || []).find(x => x.id === id);
+const sendById = id => (B().sends || []).find(x => x.id === id);
+const memoDue = x => Math.max(0, x.amount - x.paid);
+/** Shops met before, newest first (from memos and suppliers), for one-tap filling. */
+function knownShops2() {
+  const seen = new Set(), out = [];
+  for (const m of (B().memos || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.no - a.no)) if (m.shop && !seen.has(m.shop)) { seen.add(m.shop); out.push(m.shop); }
+  for (const p of state.parties || []) if (p.type === 'supplier' && p.biz && !seen.has(p.name)) { seen.add(p.name); out.push(p.name); }
+  return out;
+}
+/** A month the simple way: money from the courier (and direct sales) against memos, expenses and the courier's charges. */
+function bizSimplePnl(from, to) {
+  const inR = d => d >= from && d <= to;
+  const st = B().settles.filter(s => s.simple && inR(s.date));
+  const got = sum(st, s => s.got);
+  const chgParts = { d: sum(st, s => s.chg.d), cod: sum(st, s => s.chg.cod), r: sum(st, s => s.chg.r), o: sum(st, s => s.chg.o) };
+  const chg = chgParts.d + chgParts.cod + chgParts.r + chgParts.o;
+  const courierSales = got + chg; // what the customers paid for the parcels the courier settled
+  const sends = (B().sends || []).filter(x => inR(x.date));
+  const direct = sum(state.txns.filter(t => t.kind === 'income' && t.for === 'business' && !t.role && inR(t.date)), t => t.amount);
+  const memos = (B().memos || []).filter(x => inR(x.date)), purch = (B().purchases || []).filter(x => inR(x.date));
+  const buy = sum(memos, x => x.amount) + sum(purch, purchaseTotal);
+  const exp = state.txns.filter(t => t.kind === 'expense' && t.for === 'business' && t.role !== 'biz' && inR(t.date));
+  const expense = sum(exp, t => t.amount);
+  const sales = courierSales + direct;
+  const bw = bizWalletIds();
+  const draw = sum(state.txns.filter(t => inR(t.date) && ((t.kind === 'transfer' && bw.has(t.wallet) && !bw.has(t.toWallet)) || (t.kind === 'expense' && bw.has(t.wallet) && t.for !== 'business'))), t => t.amount);
+  return { got, chg, chgParts, courierSales, direct, sales, buy, memoN: memos.length, memoDue: sum(memos, memoDue), purchN: purch.length, expense, exp,
+    net: sales - buy - expense - chg, delivN: sum(st, s => s.n), retN: sum(st, s => s.ret.n), retAmt: sum(st, s => s.ret.amt), sentN: sum(sends, x => x.n), sentAmt: sum(sends, x => x.amount), payN: st.length, draw };
+}
+function bizSimpleCostRows(p) {
+  const rows = [];
+  if (p.buy) rows.push({ id: 'buy', label: 'মাল কেনা', color: '#0e7490', ic: 'receipt', amount: p.buy });
+  if (p.chg) rows.push({ id: 'chg', label: 'কুরিয়ার চার্জ', color: '#d97706', ic: 'truck', amount: p.chg });
   const m = new Map(); for (const t of p.exp) m.set(t.cat || 'misc', (m.get(t.cat || 'misc') || 0) + t.amount);
   for (const [id, amount] of m) { const c = catById('expense', id) || anyCat(id); rows.push({ id: 'c:' + id, label: c ? c.label : 'অন্যান্য', color: c ? c.color : '#6b7280', ic: catIc(c), amount }); }
   return rows;
@@ -2557,7 +2688,7 @@ function importBackupText(text) {
   if (det.version === 7) {
     const { state: s, issues } = normalizeV7(det.data);
     const report = { from: '7', source: 'backup', at: new Date().toISOString(), counts: { txns: s.txns.length, plan: s.plans.length }, wallets: [], notes: issues.length ? ['মেরামত: ' + issues.join(', ')] : [], skipped: 0 };
-    return { state: s, report, version: 7, exportedAt: obj.exportedAt || '' };
+    return { state: s, report, version: 7, exportedAt: obj.exportedAt || '', photos: obj.photos && typeof obj.photos === 'object' ? obj.photos : null };
   }
   const { state: s, report } = migrateV6(det.data, { source: 'backup' });
   return { state: s, report, version: 6, exportedAt: obj.exportedAt || '' };
@@ -2565,9 +2696,16 @@ function importBackupText(text) {
 function exportBackupText() {
   return JSON.stringify({ app: 'MoneyManagerPro', schema: SCHEMA, version: APP_VERSION, exportedAt: new Date().toISOString(), data: snapshotOf(state) });
 }
+/** The backup file people keep: the same data plus the memo photos (v8.1). */
+async function exportBackupFull() {
+  const obj = { app: 'MoneyManagerPro', schema: SCHEMA, version: APP_VERSION, exportedAt: new Date().toISOString(), data: snapshotOf(state) };
+  const ids = ((state.biz && state.biz.memos) || []).map(m => m.photo).filter(Boolean);
+  if (ids.length) { try { const ph = await bizPhotosFor(ids); if (Object.keys(ph).length) obj.photos = ph; } catch (e) { /* the data matters more than the pictures */ } }
+  return JSON.stringify(obj);
+}
 
 /* Icons: Lucide v1.94.0, ISC licence, https://lucide.dev */
-const LUCIDE = {"ad":"<path d=\"M10 13H6\"/><path d=\"M10 15v-4a2 2 0 0 0-4 0v4\"/><path d=\"M14 14.5a.5.5 0 0 0 .5.5h1a2.5 2.5 0 0 0 2.5-2.5v-1A2.5 2.5 0 0 0 15.5 9h-1a.5.5 0 0 0-.5.5z\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","apple":"<path d=\"M12 6.528V3a1 1 0 0 1 1-1\"/><path d=\"M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","arrow-down-left":"<path d=\"M17 7 7 17\"/><path d=\"M17 17H7V7\"/>","arrow-left-right":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","arrow-up-right":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/><path d=\"M15 12h.01\"/><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/><path d=\"M9 12h.01\"/>","backpack":"<path d=\"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z\"/><path d=\"M8 10h8\"/><path d=\"M8 18h8\"/><path d=\"M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6\"/><path d=\"M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2\"/>","badge":"<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","bath":"<path d=\"M10 4 8 6\"/><path d=\"M17 19v2\"/><path d=\"M2 12h20\"/><path d=\"M7 19v2\"/><path d=\"M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5\"/>","bed":"<path d=\"M2 4v16\"/><path d=\"M2 8h18a2 2 0 0 1 2 2v10\"/><path d=\"M2 17h20\"/><path d=\"M6 8v9\"/>","beef":"<path d=\"M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3\"/><path d=\"m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5\"/><circle cx=\"12.5\" cy=\"8.5\" r=\"2.5\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"/>","box":"<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","briefcase-business":"<path d=\"M12 12h.01\"/><path d=\"M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2\"/><path d=\"M22 13a18.15 18.15 0 0 1-20 0\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","brush-cleaning":"<path d=\"m16 22-1-4\"/><path d=\"M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1\"/><path d=\"M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z\"/><path d=\"m8 22 1-4\"/>","building":"<path d=\"M12 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M12 6h.01\"/><path d=\"M16 10h.01\"/><path d=\"M16 14h.01\"/><path d=\"M16 6h.01\"/><path d=\"M8 10h.01\"/><path d=\"M8 14h.01\"/><path d=\"M8 6h.01\"/><path d=\"M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3\"/><rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/>","bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","cake":"<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\"/><path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\"/><path d=\"M2 21h20\"/><path d=\"M7 8v3\"/><path d=\"M12 8v3\"/><path d=\"M17 8v3\"/><path d=\"M7 4h.01\"/><path d=\"M12 4h.01\"/><path d=\"M17 4h.01\"/>","calculator":"<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>","calendar":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>","calendar-1":"<path d=\"M11 13h1v4\"/><path d=\"M16 2v3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>","calendar-check":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","calendar-clock":"<path d=\"M16 2v3\"/><path d=\"M17 15.5v1.7l1 .625\"/><path d=\"M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935\"/><path d=\"M3 9h9.873\"/><path d=\"M8 2v3\"/><circle cx=\"17\" cy=\"17\" r=\"5\"/>","calendar-days":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>","carrot":"<path d=\"M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3\"/><path d=\"M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7\"/><path d=\"m8 15-2.58-2.58\"/>","cat":"<path d=\"M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7s4.72.23 6.5 2.23A9 9 0 0 1 12 5\"/><path d=\"M8 14v.5\"/><path d=\"M16 14v.5\"/><path d=\"M11.25 16.25h1.5L12 17z\"/>","chart-bar":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M7 16h8\"/><path d=\"M7 11h12\"/><path d=\"M7 6h3\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","chart-pie":"<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chef-hat":"<path d=\"M10 11v5\"/><path d=\"M14 11v5\"/><path d=\"M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z\"/><path d=\"M6 16h12\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","clipboard-copy":"<path d=\"m15 11-3 3 3 3\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v4\"/><path d=\"M20 14h-8\"/><path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2\"/><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>","clipboard-list":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9\"/>","cloud-download":"<path d=\"M12 21v-8\"/><path d=\"M5 16.748A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742\"/><path d=\"m9 18 3 3 3-3\"/>","cloud-upload":"<path d=\"M12 13v8\"/><path d=\"M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742\"/><path d=\"m9 16 3-3 3 3\"/>","coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","coins":"<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\"/><path d=\"M15 6h1v4\"/><path d=\"m6.134 14.768.866-.5 2 3.464\"/><circle cx=\"16\" cy=\"8\" r=\"6\"/>","cookie":"<path d=\"M11 17h.01\"/><path d=\"M11.496 2c.324-.016.558.292.529.615a4 4 0 0 0 4.235 4.368.713.713 0 0 1 .758.757 4 4 0 0 0 4.366 4.237c.323-.03.63.204.614.527a10 10 0 0 1-2.915 6.566A1 1 0 1 1 4.93 4.918 10 10 0 0 1 11.496 2\"/><path d=\"M12 12h.01\"/><path d=\"M16 16h.01\"/><path d=\"M16 3h.01\"/><path d=\"M21 4h.01\"/><path d=\"M21 8h.01\"/><path d=\"M7 14h.01\"/><path d=\"M9 8h.01\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/><path d=\"M6 14h2\"/>","database":"<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5v14a9 3 0 0 0 18 0V5\"/><path d=\"M3 12a9 3 0 0 0 18 0\"/>","delete":"<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\"/><path d=\"m12 9 6 6\"/><path d=\"m18 9-6 6\"/>","disc":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","donut":"<path d=\"M20.5 10a2.5 2.5 0 0 1-2.4-3H18a2.95 2.95 0 0 1-2.6-4.4 10 10 0 1 0 6.3 7.1c-.3.2-.8.3-1.2.3\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","dot":"<circle cx=\"12\" cy=\"12\" r=\"1\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","droplet":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\"/>","dumbbell":"<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\"/><path d=\"m2.5 21.5 1.4-1.4\"/><path d=\"m20.1 3.9 1.4-1.4\"/><path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\"/><path d=\"m9.6 14.4 4.8-4.8\"/>","egg":"<path d=\"M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","ellipsis-vertical":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>","factory":"<path d=\"M12 16h.01\"/><path d=\"M16 16h.01\"/><path d=\"M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z\"/><path d=\"M8 16h.01\"/>","file":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/>","file-down":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>","file-spreadsheet":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","film":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 3v18\"/><path d=\"M3 7.5h4\"/><path d=\"M3 12h18\"/><path d=\"M3 16.5h4\"/><path d=\"M17 3v18\"/><path d=\"M17 7.5h4\"/><path d=\"M17 16.5h4\"/>","fish":"<path d=\"M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6\"/><path d=\"M18 12v.5\"/><path d=\"M16 17.93a9.77 9.77 0 0 1 0-11.86\"/><path d=\"M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33\"/><path d=\"M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4\"/><path d=\"m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","flower-2":"<path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><path d=\"M12 10v12\"/><path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5\"/><path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5\"/>","fuel":"<path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5\"/><path d=\"M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16\"/><path d=\"M2 21h13\"/><path d=\"M3 9h11\"/>","gamepad-2":"<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\"/><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\"/><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\"/><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\"/><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\"/>","gem":"<path d=\"M10.5 3 8 9l4 13 4-13-2.5-6\"/><path d=\"M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z\"/><path d=\"M2 9h20\"/>","gift":"<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>","glasses":"<circle cx=\"6\" cy=\"15\" r=\"4\"/><circle cx=\"18\" cy=\"15\" r=\"4\"/><path d=\"M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2\"/><path d=\"M2.5 13 5 7c.7-1.3 1.4-2 3-2\"/><path d=\"M21.5 13 19 7c-.7-1.3-1.5-2-3-2\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","grip-vertical":"<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>","group":"<path d=\"M3 7V5c0-1.1.9-2 2-2h2\"/><path d=\"M17 3h2c1.1 0 2 .9 2 2v2\"/><path d=\"M21 17v2c0 1.1-.9 2-2 2h-2\"/><path d=\"M7 21H5c-1.1 0-2-.9-2-2v-2\"/><rect width=\"7\" height=\"5\" x=\"7\" y=\"7\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"10\" y=\"12\" rx=\"1\"/>","hammer":"<path d=\"m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9\"/><path d=\"m18 15 4-4\"/><path d=\"m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5\"/>","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\"/><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/><path d=\"m2 16 6 6\"/><circle cx=\"16\" cy=\"9\" r=\"2.9\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","hand-heart":"<path d=\"M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16\"/><path d=\"m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95\"/><path d=\"m2 15 6 6\"/><path d=\"m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","hard-hat":"<path d=\"M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5\"/><path d=\"M14 6a6 6 0 0 1 6 6v3\"/><path d=\"M4 15v-3a6 6 0 0 1 6-6\"/><rect x=\"2\" y=\"15\" width=\"20\" height=\"4\" rx=\"1\"/>","headphones":"<path d=\"M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3\"/>","heart":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/>","heart-handshake":"<path d=\"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762\"/>","heart-pulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/><path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","hospital":"<path d=\"M12 7v4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M14 9h-4\"/><path d=\"M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2\"/><path d=\"M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16\"/>","hourglass":"<path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","ice-cream-cone":"<path d=\"m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11\"/><path d=\"M17 7A5 5 0 0 0 7 7\"/><path d=\"M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4\"/>","id-card":"<path d=\"M13 19a4 4 0 0 0-8 0\"/><path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><circle cx=\"9\" cy=\"12\" r=\"3\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","key":"<path d=\"m2 21 9.6-9.6\"/><path d=\"m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19\"/><circle cx=\"15.5\" cy=\"7.5\" r=\"5.5\"/>","lamp":"<path d=\"M12 12v6\"/><path d=\"M4.077 10.615A1 1 0 0 0 5 12h14a1 1 0 0 0 .923-1.385l-3.077-7.384A2 2 0 0 0 15 2H9a2 2 0 0 0-1.846 1.23Z\"/><path d=\"M8 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z\"/>","landmark":"<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>","laptop":"<path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\"/><path d=\"M20.054 15.987H3.946\"/>","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","list":"<path d=\"M3 5h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 19h.01\"/><path d=\"M8 5h13\"/><path d=\"M8 12h13\"/><path d=\"M8 19h13\"/>","list-music":"<path d=\"M16 5H3\"/><path d=\"M11 12H3\"/><path d=\"M11 19H3\"/><path d=\"M21 16V5\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>","log-in":"<path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/>","log-out":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","megaphone":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","milk":"<path d=\"M8 2h8\"/><path d=\"M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2\"/><path d=\"M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0\"/>","monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","monitor-smartphone":"<path d=\"M10 14v4\"/><path d=\"M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7\"/><path d=\"M7 18h4\"/><rect x=\"15\" y=\"9\" width=\"7\" height=\"12\" rx=\"2\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","moon-star":"<path d=\"M18 5h4\"/><path d=\"M20 3v4\"/><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","motorbike":"<path d=\"m18 14-1-3\"/><path d=\"m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81\"/><path d=\"M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5\"/><circle cx=\"19\" cy=\"17\" r=\"3\"/><circle cx=\"5\" cy=\"17\" r=\"3\"/>","mountain-snow":"<path d=\"m4.557 12.585 3.161 3.1a1 1 0 0 0 1.475-.082l1.835-2.248a1 1 0 0 1 1.49-.068l1.407 1.438a1 1 0 0 0 1.347.076l3.821-3.114\"/><path d=\"M9.895 2.553a1 1 0 0 0-1.777-.021l-.06.135-6 17A1 1 0 0 0 3.001 21h18a1 1 0 0 0 .941-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z\"/>","mouse":"<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"7\"/><path d=\"M12 6v4\"/>","notebook-pen":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","package-check":"<path d=\"M12 22V12\"/><path d=\"m16 17 2 2 4-4\"/><path d=\"M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753\"/><path d=\"M3.29 7 12 12l8.71-5\"/><path d=\"m7.5 4.27 8.997 5.148\"/>","package-minus":"<path d=\"M12 22V12\"/><path d=\"M16 17h6\"/><path d=\"M21 13V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.675-.955\"/><path d=\"M3.29 7 12 12l8.71-5\"/><path d=\"m7.5 4.27 8.997 5.148\"/>","package-plus":"<path d=\"M12 22V12\"/><path d=\"M16 17h6\"/><path d=\"M19 14v6\"/><path d=\"M21 10.535V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.675-.955\"/><path d=\"M3.29 7 12 12l8.71-5\"/><path d=\"m7.5 4.27 8.997 5.148\"/>","paintbrush":"<path d=\"m14.622 17.897-10.68-2.913\"/><path d=\"M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z\"/><path d=\"M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15\"/>","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","party-popper":"<path d=\"M10 2.015a3 3 0 0 1 .836 3.216\"/><path d=\"M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2\"/><path d=\"M15 2h.01\"/><path d=\"M21 16h.01\"/><path d=\"M22 11.764a3 3 0 0 0-4.246.247\"/><path d=\"M22 7h.01\"/><path d=\"M3.828 15.828 8.13 20.13\"/><path d=\"m5.46 11.462 7.001 7\"/><path d=\"M6 3h.01\"/><path d=\"M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z\"/>","paw-print":"<circle cx=\"11\" cy=\"4\" r=\"2\"/><circle cx=\"18\" cy=\"8\" r=\"2\"/><circle cx=\"20\" cy=\"16\" r=\"2\"/><path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","pencil-ruler":"<path d=\"M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13\"/><path d=\"m8 6 2-2\"/><path d=\"m18 16 2-2\"/><path d=\"m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","percent":"<line x1=\"19\" x2=\"5\" y1=\"5\" y2=\"19\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>","person":"<path d=\"M12 8v6\"/><path d=\"m15 21-.578-1.734A26.6 26.6 0 0 0 12 14a26.6 26.6 0 0 0-2.422 5.266L9 21\"/><path d=\"M7 13s2.415-5 5-5 5 5 5 5\"/><circle cx=\"12\" cy=\"4\" r=\"1\" fill=\"currentColor\"/>","phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","piggy-bank":"<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\"/><path d=\"M16 10h.01\"/><path d=\"M2 8v1a2 2 0 0 0 2 2h1\"/>","pill":"<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7\"/><path d=\"m8.5 8.5 7 7\"/>","pipette":"<path d=\"m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12\"/><path d=\"m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z\"/><path d=\"m2 22 .414-.414\"/>","pizza":"<path d=\"m12 14-1 1\"/><path d=\"m13.75 18.25-1.25 1.42\"/><path d=\"M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12\"/><path d=\"M18.8 9.3a1 1 0 0 0 2.1 7.7\"/><path d=\"M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z\"/>","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2\"/>","plug":"<path d=\"M12 22v-5\"/><path d=\"M15 8V2\"/><path d=\"M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z\"/><path d=\"M9 8V2\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","receipt":"<path d=\"M12 17V7\"/><path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","refrigerator":"<path d=\"M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z\"/><path d=\"M5 10h14\"/><path d=\"M15 7v6\"/>","repeat":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","sandwich":"<path d=\"m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777\"/><path d=\"M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25\"/><path d=\"M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9\"/><path d=\"m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2\"/><rect width=\"20\" height=\"4\" x=\"2\" y=\"11\" rx=\"1\"/>","save":"<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>","school":"<path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M18 4.933V21\"/><path d=\"m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6\"/><path d=\"m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11\"/><path d=\"M6 4.933V21\"/><circle cx=\"12\" cy=\"9\" r=\"2\"/>","scissors":"<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>","scroll":"<path d=\"M19 17V5a2 2 0 0 0-2-2H4\"/><path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","shapes":"<path d=\"M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"3.5\"/>","share":"<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>","share-2":"<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","shirt":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\"/>","shopping-bag":"<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>","shopping-basket":"<path d=\"m15 11-1 9\"/><path d=\"m19 11-4-7\"/><path d=\"M2 11h20\"/><path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\"/><path d=\"M4.5 15.5h15\"/><path d=\"m5 11 4-7\"/><path d=\"m9 11 1 9\"/>","shopping-cart":"<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\"/><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\"/><circle cx=\"18\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","smartphone":"<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","sofa":"<path d=\"M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3\"/><path d=\"M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z\"/><path d=\"M4 18v2\"/><path d=\"M20 18v2\"/><path d=\"M12 4v9\"/>","soup":"<path d=\"M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62\"/><path d=\"M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62\"/><path d=\"M19.5 12 22 6\"/><path d=\"M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z\"/><path d=\"M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62\"/><path d=\"M7 21h10\"/>","split":"<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","spray-can":"<path d=\"m12 19 8-3\"/><path d=\"M14 6h-2\"/><path d=\"M18 8.172V5a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3.172\"/><path d=\"m20 11-8 3\"/><path d=\"M20 20a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-9a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3z\"/><path d=\"M4 10h.01\"/><path d=\"M4 2h.01\"/><path d=\"M4 6h.01\"/><path d=\"M8 4h.01\"/><path d=\"M8 8h.01\"/>","sprout":"<path d=\"M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3\"/><path d=\"M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4\"/><path d=\"M5 21h14\"/>","stethoscope":"<path d=\"M11 2v2\"/><path d=\"M5 2v2\"/><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\"/><path d=\"M8 15a6 6 0 0 0 12 0v-3\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/>","store":"<path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\"/><path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\"/><path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\"/>","summary":"<path d=\"M15 4H7\"/><path d=\"m18 16 3 3-3 3\"/><path d=\"M3 4v13a2 2 0 0 0 2 2h16\"/><path d=\"M7 14h7\"/><path d=\"M7 9h12\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","tent":"<path d=\"M3.5 21 14 3\"/><path d=\"M20.5 21 10 3\"/><path d=\"M15.5 21 12 15l-3.5 6\"/><path d=\"M2 21h20\"/>","ticket":"<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/><path d=\"M13 5v2\"/><path d=\"M13 17v2\"/><path d=\"M13 11v2\"/>","tractor":"<path d=\"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20\"/><path d=\"M16 18h-5\"/><path d=\"M18 5a1 1 0 0 0-1 1v5.573\"/><path d=\"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246\"/><path d=\"M4 11V4\"/><path d=\"M7 15h.01\"/><path d=\"M8 10.1V4\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"15\" r=\"5\"/>","train-front":"<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\"/><path d=\"m9 15-1-1\"/><path d=\"m15 15 1-1\"/><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\"/><path d=\"m8 19-2 3\"/><path d=\"m16 19 2 3\"/>","trash":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","trees":"<path d=\"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0\"/><path d=\"M7 16v6\"/><path d=\"M13 19v3\"/><path d=\"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5\"/>","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","triangle-exclamation-point":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","trophy":"<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>","truck":"<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/>","tv":"<path d=\"m17 2-5 5-5-5\"/><rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\"/>","type":"<path d=\"M12 4v16\"/><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\"/><path d=\"M9 20h6\"/>","undo":"<path d=\"M3 7v6h6\"/><path d=\"M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\"/>","upload":"<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","user-round-plus":"<path d=\"M2 21a8 8 0 0 1 13.292-6\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M19 16v6\"/><path d=\"M22 19h-6\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\"/>","utensils-crossed":"<path d=\"m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8\"/><path d=\"M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0zm0 0 7 7\"/><path d=\"m2.1 21.8 6.4-6.3\"/><path d=\"m19 5-7 7\"/>","vault":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m7.9 7.9 2.7 2.7\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m13.4 10.6 2.7-2.7\"/><circle cx=\"7.5\" cy=\"16.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m7.9 16.1 2.7-2.7\"/><circle cx=\"16.5\" cy=\"16.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m13.4 13.4 2.7 2.7\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","view":"<path d=\"M21 17v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2\"/><path d=\"M21 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><path d=\"M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","warehouse":"<path d=\"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11\"/><path d=\"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z\"/><path d=\"M6 13h12\"/><path d=\"M6 17h12\"/>","washing-machine":"<path d=\"M3 6h3\"/><path d=\"M17 6h.01\"/><rect width=\"18\" height=\"20\" x=\"3\" y=\"2\" rx=\"2\"/><circle cx=\"12\" cy=\"13\" r=\"5\"/><path d=\"M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5\"/>","watch":"<path d=\"M12 10v2.2l1.6 1\"/><path d=\"m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05\"/><path d=\"m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/>","wheat":"<path d=\"M2 22 16 8\"/><path d=\"M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\"/><path d=\"M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\"/><path d=\"M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\"/><path d=\"M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4\"/><path d=\"M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0\"/><path d=\"M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0\"/><path d=\"M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0\"/>","wifi":"<path d=\"M12 20h.01\"/><path d=\"M2 8.82a15 15 0 0 1 20 0\"/><path d=\"M5 12.859a10 10 0 0 1 14 0\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","zap":"<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/>"};
+const LUCIDE = {"ad":"<path d=\"M10 13H6\"/><path d=\"M10 15v-4a2 2 0 0 0-4 0v4\"/><path d=\"M14 14.5a.5.5 0 0 0 .5.5h1a2.5 2.5 0 0 0 2.5-2.5v-1A2.5 2.5 0 0 0 15.5 9h-1a.5.5 0 0 0-.5.5z\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","apple":"<path d=\"M12 6.528V3a1 1 0 0 1 1-1\"/><path d=\"M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21\"/>","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>","arrow-down-left":"<path d=\"M17 7 7 17\"/><path d=\"M17 17H7V7\"/>","arrow-left-right":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","arrow-up-right":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/><path d=\"M15 12h.01\"/><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/><path d=\"M9 12h.01\"/>","backpack":"<path d=\"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z\"/><path d=\"M8 10h8\"/><path d=\"M8 18h8\"/><path d=\"M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6\"/><path d=\"M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2\"/>","badge":"<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","bath":"<path d=\"M10 4 8 6\"/><path d=\"M17 19v2\"/><path d=\"M2 12h20\"/><path d=\"M7 19v2\"/><path d=\"M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5\"/>","bed":"<path d=\"M2 4v16\"/><path d=\"M2 8h18a2 2 0 0 1 2 2v10\"/><path d=\"M2 17h20\"/><path d=\"M6 8v9\"/>","beef":"<path d=\"M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3\"/><path d=\"m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5\"/><circle cx=\"12.5\" cy=\"8.5\" r=\"2.5\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"/>","box":"<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","briefcase-business":"<path d=\"M12 12h.01\"/><path d=\"M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2\"/><path d=\"M22 13a18.15 18.15 0 0 1-20 0\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","brush-cleaning":"<path d=\"m16 22-1-4\"/><path d=\"M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1\"/><path d=\"M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z\"/><path d=\"m8 22 1-4\"/>","building":"<path d=\"M12 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M12 6h.01\"/><path d=\"M16 10h.01\"/><path d=\"M16 14h.01\"/><path d=\"M16 6h.01\"/><path d=\"M8 10h.01\"/><path d=\"M8 14h.01\"/><path d=\"M8 6h.01\"/><path d=\"M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3\"/><rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/>","bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","cake":"<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\"/><path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\"/><path d=\"M2 21h20\"/><path d=\"M7 8v3\"/><path d=\"M12 8v3\"/><path d=\"M17 8v3\"/><path d=\"M7 4h.01\"/><path d=\"M12 4h.01\"/><path d=\"M17 4h.01\"/>","calculator":"<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>","calendar":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>","calendar-1":"<path d=\"M11 13h1v4\"/><path d=\"M16 2v3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>","calendar-check":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","calendar-clock":"<path d=\"M16 2v3\"/><path d=\"M17 15.5v1.7l1 .625\"/><path d=\"M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935\"/><path d=\"M3 9h9.873\"/><path d=\"M8 2v3\"/><circle cx=\"17\" cy=\"17\" r=\"5\"/>","calendar-days":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>","carrot":"<path d=\"M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3\"/><path d=\"M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7\"/><path d=\"m8 15-2.58-2.58\"/>","cat":"<path d=\"M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7s4.72.23 6.5 2.23A9 9 0 0 1 12 5\"/><path d=\"M8 14v.5\"/><path d=\"M16 14v.5\"/><path d=\"M11.25 16.25h1.5L12 17z\"/>","chart-bar":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M7 16h8\"/><path d=\"M7 11h12\"/><path d=\"M7 6h3\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","chart-pie":"<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chef-hat":"<path d=\"M10 11v5\"/><path d=\"M14 11v5\"/><path d=\"M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z\"/><path d=\"M6 16h12\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","clipboard-copy":"<path d=\"m15 11-3 3 3 3\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v4\"/><path d=\"M20 14h-8\"/><path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2\"/><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>","clipboard-list":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9\"/>","cloud-download":"<path d=\"M12 21v-8\"/><path d=\"M5 16.748A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742\"/><path d=\"m9 18 3 3 3-3\"/>","cloud-upload":"<path d=\"M12 13v8\"/><path d=\"M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742\"/><path d=\"m9 16 3-3 3 3\"/>","coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","coins":"<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\"/><path d=\"M15 6h1v4\"/><path d=\"m6.134 14.768.866-.5 2 3.464\"/><circle cx=\"16\" cy=\"8\" r=\"6\"/>","cookie":"<path d=\"M11 17h.01\"/><path d=\"M11.496 2c.324-.016.558.292.529.615a4 4 0 0 0 4.235 4.368.713.713 0 0 1 .758.757 4 4 0 0 0 4.366 4.237c.323-.03.63.204.614.527a10 10 0 0 1-2.915 6.566A1 1 0 1 1 4.93 4.918 10 10 0 0 1 11.496 2\"/><path d=\"M12 12h.01\"/><path d=\"M16 16h.01\"/><path d=\"M16 3h.01\"/><path d=\"M21 4h.01\"/><path d=\"M21 8h.01\"/><path d=\"M7 14h.01\"/><path d=\"M9 8h.01\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/><path d=\"M6 14h2\"/>","database":"<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5v14a9 3 0 0 0 18 0V5\"/><path d=\"M3 12a9 3 0 0 0 18 0\"/>","delete":"<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\"/><path d=\"m12 9 6 6\"/><path d=\"m18 9-6 6\"/>","disc":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","donut":"<path d=\"M20.5 10a2.5 2.5 0 0 1-2.4-3H18a2.95 2.95 0 0 1-2.6-4.4 10 10 0 1 0 6.3 7.1c-.3.2-.8.3-1.2.3\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","dot":"<circle cx=\"12\" cy=\"12\" r=\"1\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","droplet":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\"/>","dumbbell":"<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\"/><path d=\"m2.5 21.5 1.4-1.4\"/><path d=\"m20.1 3.9 1.4-1.4\"/><path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\"/><path d=\"m9.6 14.4 4.8-4.8\"/>","egg":"<path d=\"M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","ellipsis-vertical":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>","factory":"<path d=\"M12 16h.01\"/><path d=\"M16 16h.01\"/><path d=\"M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z\"/><path d=\"M8 16h.01\"/>","file":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/>","file-down":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>","file-spreadsheet":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","film":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 3v18\"/><path d=\"M3 7.5h4\"/><path d=\"M3 12h18\"/><path d=\"M3 16.5h4\"/><path d=\"M17 3v18\"/><path d=\"M17 7.5h4\"/><path d=\"M17 16.5h4\"/>","fish":"<path d=\"M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6\"/><path d=\"M18 12v.5\"/><path d=\"M16 17.93a9.77 9.77 0 0 1 0-11.86\"/><path d=\"M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33\"/><path d=\"M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4\"/><path d=\"m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","flower-2":"<path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><path d=\"M12 10v12\"/><path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5\"/><path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5\"/>","fuel":"<path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5\"/><path d=\"M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16\"/><path d=\"M2 21h13\"/><path d=\"M3 9h11\"/>","gamepad-2":"<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\"/><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\"/><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\"/><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\"/><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\"/>","gem":"<path d=\"M10.5 3 8 9l4 13 4-13-2.5-6\"/><path d=\"M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z\"/><path d=\"M2 9h20\"/>","gift":"<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>","glasses":"<circle cx=\"6\" cy=\"15\" r=\"4\"/><circle cx=\"18\" cy=\"15\" r=\"4\"/><path d=\"M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2\"/><path d=\"M2.5 13 5 7c.7-1.3 1.4-2 3-2\"/><path d=\"M21.5 13 19 7c-.7-1.3-1.5-2-3-2\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","grip-vertical":"<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>","group":"<path d=\"M3 7V5c0-1.1.9-2 2-2h2\"/><path d=\"M17 3h2c1.1 0 2 .9 2 2v2\"/><path d=\"M21 17v2c0 1.1-.9 2-2 2h-2\"/><path d=\"M7 21H5c-1.1 0-2-.9-2-2v-2\"/><rect width=\"7\" height=\"5\" x=\"7\" y=\"7\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"10\" y=\"12\" rx=\"1\"/>","hammer":"<path d=\"m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9\"/><path d=\"m18 15 4-4\"/><path d=\"m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5\"/>","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\"/><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/><path d=\"m2 16 6 6\"/><circle cx=\"16\" cy=\"9\" r=\"2.9\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","hand-heart":"<path d=\"M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16\"/><path d=\"m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95\"/><path d=\"m2 15 6 6\"/><path d=\"m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","hard-hat":"<path d=\"M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5\"/><path d=\"M14 6a6 6 0 0 1 6 6v3\"/><path d=\"M4 15v-3a6 6 0 0 1 6-6\"/><rect x=\"2\" y=\"15\" width=\"20\" height=\"4\" rx=\"1\"/>","headphones":"<path d=\"M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3\"/>","heart":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/>","heart-handshake":"<path d=\"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762\"/>","heart-pulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/><path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","hospital":"<path d=\"M12 7v4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M14 9h-4\"/><path d=\"M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2\"/><path d=\"M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16\"/>","hourglass":"<path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","ice-cream-cone":"<path d=\"m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11\"/><path d=\"M17 7A5 5 0 0 0 7 7\"/><path d=\"M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4\"/>","id-card":"<path d=\"M13 19a4 4 0 0 0-8 0\"/><path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><circle cx=\"9\" cy=\"12\" r=\"3\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","key":"<path d=\"m2 21 9.6-9.6\"/><path d=\"m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19\"/><circle cx=\"15.5\" cy=\"7.5\" r=\"5.5\"/>","lamp":"<path d=\"M12 12v6\"/><path d=\"M4.077 10.615A1 1 0 0 0 5 12h14a1 1 0 0 0 .923-1.385l-3.077-7.384A2 2 0 0 0 15 2H9a2 2 0 0 0-1.846 1.23Z\"/><path d=\"M8 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z\"/>","landmark":"<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>","laptop":"<path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\"/><path d=\"M20.054 15.987H3.946\"/>","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","layout-dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","list":"<path d=\"M3 5h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 19h.01\"/><path d=\"M8 5h13\"/><path d=\"M8 12h13\"/><path d=\"M8 19h13\"/>","list-music":"<path d=\"M16 5H3\"/><path d=\"M11 12H3\"/><path d=\"M11 19H3\"/><path d=\"M21 16V5\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>","log-in":"<path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/>","log-out":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","megaphone":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","milk":"<path d=\"M8 2h8\"/><path d=\"M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2\"/><path d=\"M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0\"/>","monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","monitor-smartphone":"<path d=\"M10 14v4\"/><path d=\"M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7\"/><path d=\"M7 18h4\"/><rect x=\"15\" y=\"9\" width=\"7\" height=\"12\" rx=\"2\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","moon-star":"<path d=\"M18 5h4\"/><path d=\"M20 3v4\"/><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","motorbike":"<path d=\"m18 14-1-3\"/><path d=\"m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81\"/><path d=\"M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5\"/><circle cx=\"19\" cy=\"17\" r=\"3\"/><circle cx=\"5\" cy=\"17\" r=\"3\"/>","mountain-snow":"<path d=\"m4.557 12.585 3.161 3.1a1 1 0 0 0 1.475-.082l1.835-2.248a1 1 0 0 1 1.49-.068l1.407 1.438a1 1 0 0 0 1.347.076l3.821-3.114\"/><path d=\"M9.895 2.553a1 1 0 0 0-1.777-.021l-.06.135-6 17A1 1 0 0 0 3.001 21h18a1 1 0 0 0 .941-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z\"/>","mouse":"<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"7\"/><path d=\"M12 6v4\"/>","notebook-pen":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","package-check":"<path d=\"M12 22V12\"/><path d=\"m16 17 2 2 4-4\"/><path d=\"M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753\"/><path d=\"M3.29 7 12 12l8.71-5\"/><path d=\"m7.5 4.27 8.997 5.148\"/>","package-minus":"<path d=\"M12 22V12\"/><path d=\"M16 17h6\"/><path d=\"M21 13V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.675-.955\"/><path d=\"M3.29 7 12 12l8.71-5\"/><path d=\"m7.5 4.27 8.997 5.148\"/>","package-plus":"<path d=\"M12 22V12\"/><path d=\"M16 17h6\"/><path d=\"M19 14v6\"/><path d=\"M21 10.535V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.675-.955\"/><path d=\"M3.29 7 12 12l8.71-5\"/><path d=\"m7.5 4.27 8.997 5.148\"/>","paintbrush":"<path d=\"m14.622 17.897-10.68-2.913\"/><path d=\"M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z\"/><path d=\"M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15\"/>","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","party-popper":"<path d=\"M10 2.015a3 3 0 0 1 .836 3.216\"/><path d=\"M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2\"/><path d=\"M15 2h.01\"/><path d=\"M21 16h.01\"/><path d=\"M22 11.764a3 3 0 0 0-4.246.247\"/><path d=\"M22 7h.01\"/><path d=\"M3.828 15.828 8.13 20.13\"/><path d=\"m5.46 11.462 7.001 7\"/><path d=\"M6 3h.01\"/><path d=\"M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z\"/>","paw-print":"<circle cx=\"11\" cy=\"4\" r=\"2\"/><circle cx=\"18\" cy=\"8\" r=\"2\"/><circle cx=\"20\" cy=\"16\" r=\"2\"/><path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","pencil-ruler":"<path d=\"M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13\"/><path d=\"m8 6 2-2\"/><path d=\"m18 16 2-2\"/><path d=\"m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","percent":"<line x1=\"19\" x2=\"5\" y1=\"5\" y2=\"19\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>","person":"<path d=\"M12 8v6\"/><path d=\"m15 21-.578-1.734A26.6 26.6 0 0 0 12 14a26.6 26.6 0 0 0-2.422 5.266L9 21\"/><path d=\"M7 13s2.415-5 5-5 5 5 5 5\"/><circle cx=\"12\" cy=\"4\" r=\"1\" fill=\"currentColor\"/>","phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","piggy-bank":"<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\"/><path d=\"M16 10h.01\"/><path d=\"M2 8v1a2 2 0 0 0 2 2h1\"/>","pill":"<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7\"/><path d=\"m8.5 8.5 7 7\"/>","pipette":"<path d=\"m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12\"/><path d=\"m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z\"/><path d=\"m2 22 .414-.414\"/>","pizza":"<path d=\"m12 14-1 1\"/><path d=\"m13.75 18.25-1.25 1.42\"/><path d=\"M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12\"/><path d=\"M18.8 9.3a1 1 0 0 0 2.1 7.7\"/><path d=\"M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z\"/>","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2\"/>","plug":"<path d=\"M12 22v-5\"/><path d=\"M15 8V2\"/><path d=\"M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z\"/><path d=\"M9 8V2\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","receipt":"<path d=\"M12 17V7\"/><path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","refrigerator":"<path d=\"M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z\"/><path d=\"M5 10h14\"/><path d=\"M15 7v6\"/>","repeat":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","sandwich":"<path d=\"m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777\"/><path d=\"M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25\"/><path d=\"M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9\"/><path d=\"m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2\"/><rect width=\"20\" height=\"4\" x=\"2\" y=\"11\" rx=\"1\"/>","save":"<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>","school":"<path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M18 4.933V21\"/><path d=\"m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6\"/><path d=\"m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11\"/><path d=\"M6 4.933V21\"/><circle cx=\"12\" cy=\"9\" r=\"2\"/>","scissors":"<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>","scroll":"<path d=\"M19 17V5a2 2 0 0 0-2-2H4\"/><path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","send":"<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\"/><path d=\"M20.7 3.3 9.34 14.66\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","shapes":"<path d=\"M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"3.5\"/>","share":"<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>","share-2":"<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","shirt":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\"/>","shopping-bag":"<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>","shopping-basket":"<path d=\"m15 11-1 9\"/><path d=\"m19 11-4-7\"/><path d=\"M2 11h20\"/><path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\"/><path d=\"M4.5 15.5h15\"/><path d=\"m5 11 4-7\"/><path d=\"m9 11 1 9\"/>","shopping-cart":"<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\"/><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\"/><circle cx=\"18\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","smartphone":"<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","sofa":"<path d=\"M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3\"/><path d=\"M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z\"/><path d=\"M4 18v2\"/><path d=\"M20 18v2\"/><path d=\"M12 4v9\"/>","soup":"<path d=\"M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62\"/><path d=\"M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62\"/><path d=\"M19.5 12 22 6\"/><path d=\"M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z\"/><path d=\"M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62\"/><path d=\"M7 21h10\"/>","split":"<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","spray-can":"<path d=\"m12 19 8-3\"/><path d=\"M14 6h-2\"/><path d=\"M18 8.172V5a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3.172\"/><path d=\"m20 11-8 3\"/><path d=\"M20 20a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-9a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3z\"/><path d=\"M4 10h.01\"/><path d=\"M4 2h.01\"/><path d=\"M4 6h.01\"/><path d=\"M8 4h.01\"/><path d=\"M8 8h.01\"/>","sprout":"<path d=\"M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3\"/><path d=\"M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4\"/><path d=\"M5 21h14\"/>","stethoscope":"<path d=\"M11 2v2\"/><path d=\"M5 2v2\"/><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\"/><path d=\"M8 15a6 6 0 0 0 12 0v-3\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/>","store":"<path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\"/><path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\"/><path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\"/>","summary":"<path d=\"M15 4H7\"/><path d=\"m18 16 3 3-3 3\"/><path d=\"M3 4v13a2 2 0 0 0 2 2h16\"/><path d=\"M7 14h7\"/><path d=\"M7 9h12\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","tent":"<path d=\"M3.5 21 14 3\"/><path d=\"M20.5 21 10 3\"/><path d=\"M15.5 21 12 15l-3.5 6\"/><path d=\"M2 21h20\"/>","ticket":"<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/><path d=\"M13 5v2\"/><path d=\"M13 17v2\"/><path d=\"M13 11v2\"/>","tractor":"<path d=\"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20\"/><path d=\"M16 18h-5\"/><path d=\"M18 5a1 1 0 0 0-1 1v5.573\"/><path d=\"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246\"/><path d=\"M4 11V4\"/><path d=\"M7 15h.01\"/><path d=\"M8 10.1V4\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"15\" r=\"5\"/>","train-front":"<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\"/><path d=\"m9 15-1-1\"/><path d=\"m15 15 1-1\"/><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\"/><path d=\"m8 19-2 3\"/><path d=\"m16 19 2 3\"/>","trash":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","trees":"<path d=\"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0\"/><path d=\"M7 16v6\"/><path d=\"M13 19v3\"/><path d=\"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5\"/>","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","triangle-exclamation-point":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","trophy":"<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>","truck":"<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/>","tv":"<path d=\"m17 2-5 5-5-5\"/><rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\"/>","type":"<path d=\"M12 4v16\"/><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\"/><path d=\"M9 20h6\"/>","undo":"<path d=\"M3 7v6h6\"/><path d=\"M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\"/>","upload":"<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","user-round-plus":"<path d=\"M2 21a8 8 0 0 1 13.292-6\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M19 16v6\"/><path d=\"M22 19h-6\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\"/>","utensils-crossed":"<path d=\"m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8\"/><path d=\"M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0zm0 0 7 7\"/><path d=\"m2.1 21.8 6.4-6.3\"/><path d=\"m19 5-7 7\"/>","vault":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m7.9 7.9 2.7 2.7\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m13.4 10.6 2.7-2.7\"/><circle cx=\"7.5\" cy=\"16.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m7.9 16.1 2.7-2.7\"/><circle cx=\"16.5\" cy=\"16.5\" r=\".5\" fill=\"currentColor\"/><path d=\"m13.4 13.4 2.7 2.7\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","view":"<path d=\"M21 17v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2\"/><path d=\"M21 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><path d=\"M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","warehouse":"<path d=\"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11\"/><path d=\"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z\"/><path d=\"M6 13h12\"/><path d=\"M6 17h12\"/>","washing-machine":"<path d=\"M3 6h3\"/><path d=\"M17 6h.01\"/><rect width=\"18\" height=\"20\" x=\"3\" y=\"2\" rx=\"2\"/><circle cx=\"12\" cy=\"13\" r=\"5\"/><path d=\"M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5\"/>","watch":"<path d=\"M12 10v2.2l1.6 1\"/><path d=\"m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05\"/><path d=\"m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/>","wheat":"<path d=\"M2 22 16 8\"/><path d=\"M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\"/><path d=\"M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\"/><path d=\"M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94\"/><path d=\"M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4\"/><path d=\"M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0\"/><path d=\"M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0\"/><path d=\"M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0\"/>","wifi":"<path d=\"M12 20h.01\"/><path d=\"M2 8.82a15 15 0 0 1 20 0\"/><path d=\"M5 12.859a10 10 0 0 1 14 0\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","zap":"<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/>"};
 /* ---- 50-ui-core.js ---- */
 /* ================= UI core: icons, tiles, overlays, toast, charts, motion, router ================= */
 /* Old short names used across the views, mapped to Lucide names. */
@@ -2916,13 +3054,18 @@ const NAV = [
 /** Which panel a route belongs to: the business panel has its own menu. */
 const panelOf = r => r.name === 'biz' && bizOn() ? 'biz' : 'home';
 let shellPanel = '';
-function navList(panel) { return panel === 'biz' ? BIZ_NAV : NAV; }
+function navList(panel) { return panel === 'biz' ? bizNav() : NAV; }
+const HOME_BOTTOM = ['#/home', '#/txns', '#/debts'];
+const bottomOf = panel => panel === 'biz' ? BIZ_BOTTOM : HOME_BOTTOM;
+/** Everything the bottom bar does not show: it goes in the মেনু sheet. */
+const menuItems = panel => navList(panel).filter(n => !bottomOf(panel).includes(n.href));
 function shell() {
   const r = route(); const panel = panelOf(r); shellPanel = panel;
   const cur = href => navIsCurrent(href, r) ? 'aria-current="page"' : '';
   const biz = panel === 'biz';
   const nav = navList(panel);
-  const groupAt = 4, groupName = biz ? 'কুরিয়ার, পণ্য ও হিসাব' : 'পরিকল্পনা ও সেটিং';
+  const groupAt = biz ? 3 : 4, groupName = biz ? 'অর্ডার, কুরিয়ার ও হিসাব' : 'পরিকল্পনা ও সেটিং';
+  const menuOn = !bottomOf(panel).some(h => navIsCurrent(h, r)); // a page from the menu lights up মেনু
   const switchLink = bizOn() ? `<a href="${biz ? '#/home' : '#/biz'}" class="panel-link">${icon(biz ? 'house' : 'store')}<span>${biz ? 'ব্যক্তিগত প্যানেল' : 'ব্যবসা প্যানেল'}</span></a>` : '';
   const bn = (href, ic, label) => `<a href="${href}" ${cur(href)}>${icon(ic)}<span>${label}</span></a>`;
   $('#app').innerHTML = `
@@ -2933,15 +3076,15 @@ function shell() {
   </aside>
   <div class="main"><main id="view"></main></div>
   <nav class="bottom-nav${biz ? ' biz' : ''}" aria-label="${biz ? 'ব্যবসার মেনু' : 'প্রধান মেনু'}">
-    ${biz ? bn('#/biz', 'house', 'হোম') + bn('#/biz/orders', 'clipboard-list', 'অর্ডার') + `<button class="fab" data-act="biz-entry" aria-label="নতুন লেনদেন: পণ্য কেনা, অর্ডার, খরচ">${icon('plus')}</button>` + bn('#/biz/txns', 'list', 'লেনদেন') + bn('#/biz/report', 'chart-pie', 'রিপোর্ট')
-      : bn('#/home', 'house', 'হোম') + bn('#/txns', 'list', 'লেনদেন') + `<button class="fab" data-act="new-txn" aria-label="নতুন লেনদেন">${icon('plus')}</button>` + bn('#/debts', 'handshake', 'দেনা-পাওনা') + bn('#/report', 'chart-pie', 'রিপোর্ট')}
+    ${biz ? bn('#/biz', 'layout-dashboard', 'ড্যাশবোর্ড') + bn('#/biz/txns', 'list', 'লেনদেন') + `<button class="fab" data-act="biz-entry" aria-label="নতুন লেনদেন: মাল কেনা, কুরিয়ার, খরচ">${icon('plus')}</button>` + bn('#/biz/debts', 'handshake', 'দেনা-পাওনা')
+      : bn('#/home', 'house', 'হোম') + bn('#/txns', 'list', 'লেনদেন') + `<button class="fab" data-act="new-txn" aria-label="নতুন লেনদেন">${icon('plus')}</button>` + bn('#/debts', 'handshake', 'দেনা-পাওনা')}<button type="button" class="nav-menu" data-act="more-menu" ${menuOn ? 'aria-current="page"' : ''}>${icon('menu')}<span>মেনু</span></button>
   </nav>
   <div id="toasts" class="toast-wrap" aria-live="polite"></div>`;
 }
 /** The menu item for the page shown (a detail page lights up its list). */
 function navIsCurrent(href, r) {
   let key = '#/' + r.parts.slice(0, 2).join('/');
-  if (r.name === 'biz') { if (r.parts[1] === 'order') key = '#/biz/orders'; if (r.parts[1] === 'courier') key = '#/biz/couriers'; if (r.parts[1] === 'party') key = '#/biz/debts'; }
+  if (r.name === 'biz') { if (r.parts[1] === 'order') key = '#/biz/orders'; if (r.parts[1] === 'courier') key = '#/biz/couriers'; if (r.parts[1] === 'party') key = '#/biz/debts'; if (r.parts[1] === 'memo') key = '#/biz/memos'; }
   const list = [...navList(panelOf(r)), { href: '#/txns' }, { href: '#/debts' }];
   return href === key || (href === '#/' + r.name && !list.some(n => n.href === key));
 }
@@ -2949,7 +3092,7 @@ function topbar(title, { sub = '', back = '', actions = '' } = {}) {
   return html`<header class="topbar">${back ? html`<a class="icon-btn" href="${back}" aria-label="পেছনে">${icon('left')}</a>` : ''}<h1>${title}${sub ? html`<span class="sub">${sub}</span>` : ''}</h1>${raw(actions)}
   ${bizOn() ? html`<button class="icon-btn panel-sw" data-act="panel-switch" aria-label="${shellPanel === 'biz' ? 'ব্যক্তিগত প্যানেলে যান' : 'ব্যবসা প্যানেলে যান'}">${icon(shellPanel === 'biz' ? 'house' : 'store')}</button>` : ''}
   <button class="icon-btn" data-act="toggle-hide" aria-label="${state.settings.hide ? 'অঙ্ক দেখান' : 'অঙ্ক লুকান'}" aria-pressed="${state.settings.hide}">${icon(state.settings.hide ? 'eyeOff' : 'eye')}</button>
-  <button class="icon-btn only-mobile" data-act="more-menu" aria-label="আরও">${icon('menu')}</button></header>`;
+  </header>`; // on phones the menu lives in the bottom bar (মেনু)
 }
 let lastRoute = '';
 let enterTimer = 0;
@@ -2960,6 +3103,7 @@ function render() {
   if (panel !== shellPanel || !$('#view')) shell();
   if (panel !== state.settings.panel) { state.settings.panel = panel; saveSettings(); }
   $$('.sidebar nav a:not(.panel-link), .bottom-nav a').forEach(a => { if (navIsCurrent(a.getAttribute('href'), r)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const mb = $('.bottom-nav .nav-menu'); if (mb) { if (bottomOf(panelOf(r)).some(h => navIsCurrent(h, r))) mb.removeAttribute('aria-current'); else mb.setAttribute('aria-current', 'page'); }
   const view = $('#view');
   const views = { home: viewHome, txns: viewTxns, debts: viewDebts, report: viewReport, budget: viewBudget, wallets: viewWallets, settings: viewSettings, biz: viewBiz };
   const fn = views[r.name] || viewHome;
@@ -3010,7 +3154,7 @@ document.addEventListener('click', e => {
 ACT['toggle-hide'] = () => { state.settings.hide = !state.settings.hide; saveSettings(); render(); };
 ACT['more-menu'] = () => {
   const o = openSheet({
-    title: 'আরও', body: `<div class="menu-grid">${(shellPanel === 'biz' ? [...BIZ_NAV.slice(4), { href: '#/settings', icon: 'database', label: 'Settings ও Backup' }] : NAV.slice(4)).map(n => `<a href="${n.href}">${icTile(n.icon, '#6d28d9')}<span>${esc(n.label)}</span></a>`).join('')}<a href="${shellPanel === 'biz' ? '#/home' : '#/biz'}">${icTile(shellPanel === 'biz' ? 'house' : 'store', '#0e7490')}<span>${shellPanel === 'biz' ? 'ব্যক্তিগত প্যানেল' : 'ব্যবসা প্যানেল'}</span></a>
+    title: 'মেনু', body: `<div class="menu-grid">${(shellPanel === 'biz' ? [...menuItems('biz'), { href: '#/settings', icon: 'database', label: 'Settings ও Backup' }] : menuItems('home')).map(n => `<a href="${n.href}">${icTile(n.icon, '#6d28d9')}<span>${esc(n.label)}</span></a>`).join('')}<a href="${shellPanel === 'biz' ? '#/home' : '#/biz'}">${icTile(shellPanel === 'biz' ? 'house' : 'store', '#0e7490')}<span>${shellPanel === 'biz' ? 'ব্যক্তিগত প্যানেল' : 'ব্যবসা প্যানেল'}</span></a>
     <button data-theme-cycle>${icTile(currentTheme() === 'dark' ? 'sun' : 'moon', '#d97706')}<span>${currentTheme() === 'dark' ? 'Light mode' : 'Dark mode'}</span></button></div>`,
     onMount: el => { el.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeSheet(o))); el.querySelector('[data-theme-cycle]').onclick = () => { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); closeSheet(o); }; },
   });
@@ -3374,14 +3518,20 @@ function openTxnForm({ kind = 'expense', id = null, preset = {} } = {}) {
       }
       s += hits.length ? `<div class="list">${hits.slice(0, 30).map(h => `<button type="button" class="li" style="min-height:56px" data-f="hit" data-c="${esc(h.c.id)}" data-s="${esc(h.sub)}" data-i="${esc(h.item)}">${catTile(h.c, 'sm')}<span class="grow"><span class="t1">${esc(h.item || h.sub || h.c.label)}</span><span class="t2">${esc(h.c.label)}${h.sub && h.item ? ' › ' + esc(h.sub) : ''}</span></span></button>`).join('')}</div>` : `<p class="muted" style="padding:8px 2px">কিছু পাওয়া যায়নি। <button type="button" class="link-btn" data-f="new-group">নতুন গ্রুপ বানান</button></p>`;
     } else {
-      const g = groupsFor(kind, F.for);
+      const bizForm = F.biz && !t && kind === 'expense';
+      const g = groupsFor(kind, bizForm ? 'business' : F.for);
       const sel = F.cat ? catById(kind, F.cat) : null;
       const main = g.main.slice(); const other = g.other.slice();
+      if (bizForm && other.length) s += `<div class="cat-grid">${main.map(catBtn).join('')}<button type="button" class="cat-btn more" data-f="new-group"><span class="tile">${icon('plus')}</span>নতুন গ্রুপ</button></div><p class="lab-sep">${icon('house', 'sm')}পরিবার ও নিজের খরচ <span class="caption">(ব্যবসার টাকা থেকে নিজের জন্য নেওয়া; ব্যবসার খরচে ধরা হবে না)</span></p><div class="cat-grid">${other.map(catBtn).join('')}</div>`;
+      else {
       if (sel && !main.includes(sel) && !F.showOther) main.unshift(sel);
       s += `<div class="cat-grid">${main.map(catBtn).join('')}${F.showOther ? other.filter(c => c !== sel || !main.includes(sel)).map(catBtn).join('') : ''}${other.length && !F.showOther ? `<button type="button" class="cat-btn more" data-f="other"><span class="tile">${icon('ellipsis')}</span>আরও ${digits(other.length)}টি</button>` : ''}<button type="button" class="cat-btn more" data-f="new-group"><span class="tile">${icon('plus')}</span>নতুন গ্রুপ</button></div>`;
+      }
     }
     s += `<div class="err" data-err="cat"></div>`;
-    if (F.biz && !t && kind === 'expense' && F.cat === 'biz_product') s += `<p class="notice" style="margin:8px 0">মাল কিনে স্টকে তুললে + এর "পণ্য কেনা" দিয়ে লিখুন; তাহলে স্টক বাড়বে আর বিক্রির দিনে লাভ ঠিক হিসাব হবে। এখানে লিখলে এটা সাধারণ খরচ হিসেবে লাভ থেকে বাদ যাবে। <button type="button" class="link-btn" data-bizk="buy">পণ্য কেনায় যান</button></p>`;
+    if (F.biz && !t && kind === 'expense' && F.cat === 'biz_product') s += bizMode() === 'simple'
+      ? `<p class="notice" style="margin:8px 0">বাজার থেকে মাল কিনলে + এর "মাল কেনা" দিয়ে মেমো ধরে লিখুন; তাহলে দিনের ও মাসের মাল কেনা আলাদা দেখাবে, দোকানের বাকিও হিসাব হবে। <button type="button" class="link-btn" data-bizk="buy">মাল কেনায় যান</button></p>`
+      : `<p class="notice" style="margin:8px 0">মাল কিনে স্টকে তুললে + এর "পণ্য কেনা" দিয়ে লিখুন; তাহলে স্টক বাড়বে আর বিক্রির দিনে লাভ ঠিক হিসাব হবে। এখানে লিখলে এটা সাধারণ খরচ হিসেবে লাভ থেকে বাদ যাবে। <button type="button" class="link-btn" data-bizk="buy">পণ্য কেনায় যান</button></p>`;
     const sel = F.cat ? catById(kind, F.cat) || anyCat(F.cat) : null;
     if (sel) {
       const sub = sel.subs.find(x => x.name === F.sub);
@@ -3492,7 +3642,8 @@ function openTxnForm({ kind = 'expense', id = null, preset = {} } = {}) {
       else if (a === 'copy') { closeSheet(o); copyTxn(t.id); }
       else if (a === 'new-deal') { const id = await openDealEditor(); if (id) { F.deal = id; F.dealAuto = false; } draw(); }
       else if (a === 'type') { F.for = v; F.showOther = false; const c = F.cat && catById('expense', F.cat); if (c && !c.types.includes(v)) { F.cat = ''; F.sub = ''; F.item = ''; } draw(); }
-      else if (a === 'cat') { const same = F.cat === v; F.cat = same ? '' : v; F.sub = ''; F.item = ''; setErr('cat', ''); if (F.amountText) closeKeypad(); draw(); if (!same) revealSub(); }
+      else if (a === 'cat') { const same = F.cat === v; F.cat = same ? '' : v; F.sub = ''; F.item = ''; setErr('cat', '');
+        if (F.biz && !t && F.kind === 'expense') { const c = catById('expense', F.cat); F.for = !c || c.types.includes('business') ? 'business' : (c.types.find(x => x !== 'member') || 'family'); } if (F.amountText) closeKeypad(); draw(); if (!same) revealSub(); }
       else if (a === 'hit') { F.cat = b.dataset.c; F.sub = b.dataset.s || ''; F.item = b.dataset.i || ''; F.catSearch = ''; const c = catById('expense', F.cat); if (F.kind === 'expense' && c && c.types.length && !c.types.includes(F.for)) F.for = c.types[0]; closeKeypad(); draw(); revealSub(); }
       else if (a === 'other') { F.showOther = true; draw(); }
       else if (a === 'sub') { F.sub = F.sub === v ? '' : v; F.item = ''; draw(); }
@@ -3540,7 +3691,7 @@ function openTxnForm({ kind = 'expense', id = null, preset = {} } = {}) {
     if (!ok) return;
 
     const rec = { kind: F.kind, amount, date: F.date, note: F.note.trim() };
-    if (F.kind === 'expense' || F.kind === 'income') Object.assign(rec, { wallet: F.wallet, cat: F.cat, sub: F.sub, item: F.item, ...(F.kind === 'expense' ? { for: F.for, member: F.for === 'member' ? F.member : '' } : { for: undefined, member: undefined }), noWallet: undefined });
+    if (F.kind === 'expense' || F.kind === 'income') Object.assign(rec, { wallet: F.wallet, cat: F.cat, sub: F.sub, item: F.item, ...(F.kind === 'expense' ? { for: F.for, member: F.for === 'member' ? F.member : '' } : { for: F.biz && !t ? 'business' : (t && t.for === 'business' ? 'business' : undefined), member: undefined }), noWallet: undefined });
     if (F.kind === 'transfer') Object.assign(rec, { wallet: F.wallet, toWallet: F.toWallet });
     if (F.kind === 'lend' || F.kind === 'borrow') Object.assign(rec, { person: F.person.trim(), wallet: F.noWallet ? (walletById(F.wallet) ? F.wallet : null) : F.wallet, noWallet: F.noWallet || undefined, due: F.due, deal: F.deal, purpose: dealById(F.deal).ret ? 'invest' : undefined });
     if (F.kind === 'credit') Object.assign(rec, { shop: F.shop.trim(), items: creditItems, due: F.due, for: 'family' });
@@ -3816,7 +3967,7 @@ function useTxnScope(scope) {
   TF_SCOPE = scope;
 }
 const txnsHref = () => TF_SCOPE === 'biz' ? '#/biz/txns' : '#/txns';
-function kindMatch(t, k) { return k === 'loan' ? ['lend', 'borrow', 'repay'].includes(t.kind) : k === 'shop' ? ['credit', 'credit_pay'].includes(t.kind) : k === 'emi' ? !!t.plan : k === 'sale' ? t.kind === 'income' && t.role === 'biz' : k === 'buy' ? !!t.purchase || (t.kind === 'expense' && t.role === 'biz' && !!t.product) : k === 'salary' ? t.role === 'salary' : t.kind === k; }
+function kindMatch(t, k) { return k === 'loan' ? ['lend', 'borrow', 'repay'].includes(t.kind) : k === 'shop' ? ['credit', 'credit_pay'].includes(t.kind) : k === 'emi' ? !!t.plan : k === 'sale' ? t.kind === 'income' && t.role === 'biz' : k === 'buy' ? !!t.purchase || !!t.memo || (t.kind === 'expense' && t.role === 'biz' && !!t.product) : k === 'salary' ? t.role === 'salary' : t.kind === k; }
 function filteredTxns() {
   const [from, to] = presetRange(TF.preset);
   const q = TF.q.trim().toLowerCase();
@@ -4933,20 +5084,26 @@ document.addEventListener('change', e => {
 
 /* ---- 74-views-biz.js ---- */
 /* ================= Business panel: pages ================= */
-/* v8.0: laid out like the personal panel. The first four sit in the bottom bar (with + in the middle). */
-const BIZ_NAV = [
-  { id: 'dash', label: 'হোম', icon: 'house', href: '#/biz' },
-  { id: 'orders', label: 'অর্ডার', icon: 'clipboard-list', href: '#/biz/orders' },
-  { id: 'btxns', label: 'লেনদেন', icon: 'list', href: '#/biz/txns' },
-  { id: 'report', label: 'রিপোর্ট', icon: 'chart-pie', href: '#/biz/report' },
-  { id: 'couriers', label: 'কুরিয়ার ও পেমেন্ট', short: 'কুরিয়ার', icon: 'truck', href: '#/biz/couriers' },
-  { id: 'debts', label: 'দেনা-পাওনা', icon: 'handshake', href: '#/biz/debts' },
-  { id: 'products', label: 'পণ্য ও স্টক', short: 'পণ্য', icon: 'package', href: '#/biz/products' },
-  { id: 'customers', label: 'গ্রাহক', icon: 'users', href: '#/biz/customers' },
-  { id: 'bgroups', label: 'খরচের গ্রুপ', icon: 'layers', href: '#/biz/groups' },
-  { id: 'opening', label: 'শুরুর ব্যালেন্স', icon: 'flag', href: '#/biz/opening' },
-  { id: 'bset', label: 'ব্যবসার Settings', icon: 'settings', href: '#/biz/settings' },
-];
+/* v8.1: the bottom bar is ড্যাশবোর্ড · লেনদেন · + · দেনা-পাওনা · মেনু; the menu holds the rest.
+   What the menu offers follows the chosen way of keeping accounts (সহজ or বিস্তারিত). */
+const BIZ_BOTTOM = ['#/biz', '#/biz/txns', '#/biz/debts'];
+function bizNav() {
+  const head = [
+    { id: 'dash', label: 'ড্যাশবোর্ড', icon: 'layout-dashboard', href: '#/biz' },
+    { id: 'btxns', label: 'লেনদেন', icon: 'list', href: '#/biz/txns' },
+    { id: 'debts', label: 'দেনা-পাওনা', icon: 'handshake', href: '#/biz/debts' },
+  ];
+  const tail = [
+    { id: 'bgroups', label: 'খরচের গ্রুপ', icon: 'layers', href: '#/biz/groups' },
+    { id: 'opening', label: 'শুরুর ব্যালেন্স', icon: 'flag', href: '#/biz/opening' },
+    { id: 'bset', label: 'ব্যবসার Settings', icon: 'settings', href: '#/biz/settings' },
+  ];
+  const memos = { id: 'memos', label: 'মাল কেনার মেমো', icon: 'receipt', href: '#/biz/memos' };
+  if (bizMode() === 'simple') return [...head, { id: 'report', label: 'রিপোর্ট', icon: 'chart-pie', href: '#/biz/report' }, { id: 'couriers', label: 'কুরিয়ার', icon: 'truck', href: '#/biz/couriers' }, memos, ...tail];
+  return [...head, { id: 'orders', label: 'অর্ডার', icon: 'clipboard-list', href: '#/biz/orders' }, { id: 'report', label: 'রিপোর্ট', icon: 'chart-pie', href: '#/biz/report' },
+    { id: 'couriers', label: 'কুরিয়ার ও পেমেন্ট', short: 'কুরিয়ার', icon: 'truck', href: '#/biz/couriers' }, { id: 'products', label: 'পণ্য ও স্টক', short: 'পণ্য', icon: 'package', href: '#/biz/products' },
+    { id: 'customers', label: 'গ্রাহক', icon: 'users', href: '#/biz/customers' }, ...((B().memos || []).length ? [memos] : []), ...tail];
+}
 const ORDER_FILTERS = [
   ['open', 'খোলা'], ['new', 'নতুন'], ['conf', 'কনফার্ম'], ['sent', 'পাঠানো'], ['late', 'সময় পার'],
   ['unpaid', 'পেমেন্ট বাকি'], ['deliv', 'ডেলিভারি'], ['ret', 'ফেরত'], ['cancel', 'বাতিল'], ['all', 'সব'],
@@ -4977,9 +5134,11 @@ function viewBiz(r) {
   if (sub === 'orders') return viewBizOrders(r);
   if (sub === 'order' && r.parts[2]) return viewBizOrder(r.parts[2]);
   if (sub === 'products') return viewBizProducts(r);
-  if (sub === 'couriers') return viewBizCouriers();
-  if (sub === 'courier' && r.parts[2]) return viewBizCourier(r.parts[2]);
-  if (sub === 'report') return viewBizReport();
+  const simple = bizMode() === 'simple';
+  if (sub === 'couriers') return simple ? viewBizCouriersSimple() : viewBizCouriers();
+  if (sub === 'courier' && r.parts[2]) return simple ? viewBizCourierSimple(r.parts[2]) : viewBizCourier(r.parts[2]);
+  if (sub === 'report') return simple ? viewBizReportSimple() : viewBizReport();
+  if (sub === 'memos') return viewBizMemos(r);
   if (sub === 'customers') return viewBizCustomers(r);
   if (sub === 'debts') return viewBizDebts(r);
   if (sub === 'party' && r.parts[2]) return viewBizParty(r.parts[2]);
@@ -4987,7 +5146,7 @@ function viewBiz(r) {
   if (sub === 'settings') return viewBizSettings();
   if (sub === 'txns') return viewTxns(r, 'biz');
   if (sub === 'groups') return viewCategories('expense', { biz: true });
-  return viewBizDash();
+  return simple ? viewBizDashSimple() : viewBizDash();
 }
 
 /* ---------- dashboard ---------- */
@@ -5293,6 +5452,9 @@ function viewBizSettings() {
   const b = B(), pr = b.prefs; const bw = new Set(pr.wallets);
   return html`${topbar('ব্যবসার Settings')}
   <div class="page"><div class="grid g-12">
+    <section class="card span-12"><div class="card-h"><h2>হিসাবের ধরন</h2></div>
+      <div class="seg" role="group" aria-label="হিসাবের ধরন" style="margin-bottom:8px"><button data-act="biz-mode" data-v="simple" aria-pressed="${bizMode() === 'simple'}">${icon('receipt', 'sm')} সহজ হিসাব</button><button data-act="biz-mode" data-v="detail" aria-pressed="${bizMode() === 'detail'}">${icon('clipboard-list', 'sm')} বিস্তারিত হিসাব</button></div>
+      <p class="caption">${bizMode() === 'simple' ? 'মেমো ধরে মাল কেনা, কুরিয়ারে কয়টা পার্সেল কত টাকার, কুরিয়ার পেমেন্টে কত কাটল আর খরচ। রিপোর্টে বিক্রি − মাল কেনা − খরচ − কুরিয়ার চার্জ = আয়।' : 'প্রতিটি অর্ডার, পণ্য, স্টক ও গ্রাহক ধরে হিসাব; লাভ গোনা হয় বিক্রি হওয়া মালের কেনা দাম ধরে।'} ধরন বদলালেও আগের কোনো হিসাব মুছবে না।</p></section>
     <section class="card span-7"><div class="card-h"><h2>ব্যবসার তথ্য</h2></div>
       <div class="field"><label for="bs-name">ব্যবসা বা পেজের নাম</label><input class="input" id="bs-name" maxlength="60" value="${pr.name}" placeholder="যেমন রঙধনু ফ্যাশন"></div>
       <span class="label">গ্রাহকের কাছ থেকে ডেলিভারি চার্জ (নতুন অর্ডারে নিজে বসবে)</span>
@@ -5436,8 +5598,8 @@ ACT['toggle-remind'] = () => { state.settings.backupRemind = !state.settings.bac
 ACT['toggle-keypad'] = () => { state.settings.keypad = state.settings.keypad === false; saveSettings(); render(); };
 ACT['toggle-haptics'] = () => { state.settings.haptics = state.settings.haptics === false; saveSettings(); if (state.settings.haptics) buzz(12); render(); };
 ACT['export-all-csv'] = () => { const list = [...state.txns].sort(byDateDesc); if (!list.length) { toast('কোনো লেনদেন নেই'); return; } download(`MoneyManager_all_${today()}.csv`, csvFor(list), 'text/csv;charset=utf-8'); };
-ACT['backup'] = () => {
-  download(`MoneyManager_backup_${today()}.json`, exportBackupText());
+ACT['backup'] = async () => {
+  download(`MoneyManager_backup_${today()}.json`, await exportBackupFull());
   state.settings.lastBackup = new Date().toISOString(); saveSettings(); render();
   toast('Backup ফাইল download হয়েছে। এটি Google Drive বা অন্য নিরাপদ জায়গায় রাখুন।', { ms: 6000, ok: true });
 };
@@ -5477,6 +5639,7 @@ function previewRestore(res, fileName) {
       state = s; state.settings = { ...state.settings, ...keep, lastBackup: res.exportedAt || state.settings.lastBackup || '' }; state.meta = { ...state.meta, migration: res.version === 6 ? res.report : state.meta.migration };
       invalidate();
       if (!saveAll()) { const back = await preGet(); if (back) { state = normalizeV7(back.data).state; invalidate(); saveAll(); } return; }
+      if (res.photos) bizPhotosPutAll(res.photos).catch(() => { /* pictures are extra */ });
       undoStack = null; closeSheet(o); applyTheme(); go('#/home'); toast('Restore সম্পন্ন: ' + digits(s.txns.length) + 'টি লেনদেন', { ms: 5000, ok: true });
     };
   } });
@@ -5712,8 +5875,8 @@ function bizSettingsCard() {
 function bizIncomeCat() { return catById('income', 'biz_online') ? 'biz_online' : 'misc_income'; }
 function bizExpCat(pref) { return catById('expense', pref) ? pref : 'misc'; }
 /** Money that really moves for the business, written as an ordinary transaction tied to its order, payment or product. */
-function bizTxn({ kind, amount, wallet, date, note, order, settle, product, purchase, cat }) {
-  return addTxn({ kind, amount, wallet, date, note, role: 'biz', order, settle, product, purchase, cat: cat || (kind === 'income' ? bizIncomeCat() : bizExpCat('biz_finance')), sub: '', for: kind === 'expense' ? 'business' : undefined });
+function bizTxn({ kind, amount, wallet, date, note, order, settle, product, purchase, memo, cat }) {
+  return addTxn({ kind, amount, wallet, date, note, role: 'biz', order, settle, product, purchase, memo, cat: cat || (kind === 'income' ? bizIncomeCat() : bizExpCat('biz_finance')), sub: '', for: kind === 'expense' ? 'business' : undefined });
 }
 function setBiz(patch) { state.biz = { ...B(), ...patch }; }
 function putOrder(o) { const b = B(); setBiz({ orders: b.orders.some(x => x.id === o.id) ? b.orders.map(x => x.id === o.id ? o : x) : [o, ...b.orders] }); return o; }
@@ -6261,6 +6424,8 @@ ACT['biz-wallet-toggle'] = el => {
 /** Opening, copying or deleting such a transaction from the personal list leads to its order, so the two never disagree. */
 function bizTxnGuard(t) {
   // both halves of a purchase (paid now, owed to the supplier) change together, from the purchase itself
+  if (t && t.memo && memoById(t.memo)) { if (!bizOn()) { toast('এটা ব্যবসা প্যানেলের মেমো; বদলাতে Settings থেকে ব্যবসা প্যানেল চালু করুন।', { ms: 6000 }); return true; } openMemoForm({ id: t.memo }); return true; }
+  if (t && t.role === 'biz' && t.settle && settleById(t.settle) && settleById(t.settle).simple && bizOn()) { const st = settleById(t.settle); openSimpleSettle(st.courier, { id: st.id }); return true; }
   if (t && t.purchase && purchaseById(t.purchase)) { if (!bizOn()) { toast('এটা ব্যবসা প্যানেলের কেনা; বদলাতে Settings থেকে ব্যবসা প্যানেল চালু করুন।', { ms: 6000 }); return true; } openPurchaseForm({ id: t.purchase }); return true; }
   if (!t || t.role !== 'biz') return false;
   if (!bizOn()) { toast('এটা ব্যবসা প্যানেলের লেনদেন; বদলাতে Settings থেকে ব্যবসা প্যানেল চালু করুন।', { ms: 6000 }); return true; }
@@ -6570,22 +6735,34 @@ ACT['ob-save'] = el => {
 
 /* ---- 76c-biz-entry.js ---- */
 /* ================= Business panel: one place to write everything (+) ================= */
-const BIZ_ENTRY = [
-  { id: 'buy', label: 'পণ্য কেনা', ic: 'package-plus', color: '#0e7490' },
-  { id: 'order', label: 'অর্ডার', ic: 'clipboard-list', color: '#6d28d9' },
-  { id: 'expense', label: 'খরচ', ic: KIND_STYLE.expense.ic, color: KIND_STYLE.expense.color },
+/* What + offers depends on the way the books are kept: সহজ (memos and parcels) or বিস্তারিত (orders and products). */
+const BIZ_ENTRY_TAIL = [
   { id: 'ad', label: 'বিজ্ঞাপন', ic: 'megaphone', color: '#db2777' },
   { id: 'salary', label: 'বেতন', ic: 'id-card', color: '#be185d' },
-  { id: 'settle', label: 'কুরিয়ার পেমেন্ট', ic: 'truck', color: '#d97706' },
-  { id: 'income', label: 'অন্য আয়', ic: KIND_STYLE.income.ic, color: KIND_STYLE.income.color },
   { id: 'borrow', label: 'ধার নিলাম', ic: KIND_STYLE.borrow.ic, color: KIND_STYLE.borrow.color },
   { id: 'lend', label: 'ধার দিলাম', ic: KIND_STYLE.lend.ic, color: KIND_STYLE.lend.color },
   { id: 'transfer', label: 'Transfer', ic: KIND_STYLE.transfer.ic, color: KIND_STYLE.transfer.color },
 ];
+function bizEntries() {
+  if (bizMode() === 'simple') return [
+    { id: 'buy', label: 'মাল কেনা', ic: 'receipt', color: '#0e7490' },
+    { id: 'send', label: 'কুরিয়ারে পাঠালাম', ic: 'truck', color: '#d97706' },
+    { id: 'settle', label: 'কুরিয়ার পেমেন্ট', ic: 'hand-coins', color: '#059669' },
+    { id: 'expense', label: 'খরচ', ic: KIND_STYLE.expense.ic, color: KIND_STYLE.expense.color },
+    { id: 'income', label: 'সরাসরি বিক্রি', ic: KIND_STYLE.income.ic, color: KIND_STYLE.income.color },
+    ...BIZ_ENTRY_TAIL];
+  return [
+    { id: 'buy', label: 'পণ্য কেনা', ic: 'package-plus', color: '#0e7490' },
+    { id: 'order', label: 'অর্ডার', ic: 'clipboard-list', color: '#6d28d9' },
+    { id: 'expense', label: 'খরচ', ic: KIND_STYLE.expense.ic, color: KIND_STYLE.expense.color },
+    { id: 'settle', label: 'কুরিয়ার পেমেন্ট', ic: 'truck', color: '#d97706' },
+    { id: 'income', label: 'অন্য আয়', ic: KIND_STYLE.income.ic, color: KIND_STYLE.income.color },
+    ...BIZ_ENTRY_TAIL];
+}
 const BIZ_TXN_KINDS = ['expense', 'income', 'borrow', 'lend', 'transfer'];
 /** The row of kinds at the top of every business entry; inside the transaction form its own kinds switch in place. */
 function bizChips(active, inTxn = false) {
-  return `<div class="kinds biz-kinds" role="group" aria-label="কী লিখবেন">${BIZ_ENTRY.map(k => {
+  return `<div class="kinds biz-kinds" role="group" aria-label="কী লিখবেন">${bizEntries().map(k => {
     const own = inTxn && BIZ_TXN_KINDS.includes(k.id);
     return `<button type="button" aria-pressed="${active === k.id}" ${own ? `data-f="kind" data-v="${k.id}"` : `data-bizk="${k.id}"`} style="--c:${k.color}"><span class="ic">${icon(k.ic)}</span>${esc(k.label)}</button>`;
   }).join('')}</div>`;
@@ -6602,12 +6779,14 @@ function addBizChips(kind) {
 let SHEET_SWAP = false;
 function openBizEntry(kind = 'buy') {
   if (!bizOn()) return;
-  if (kind === 'buy') return openPurchaseForm({ entry: true });
+  const simple = bizMode() === 'simple';
+  if (kind === 'buy') return simple ? openMemoForm({ entry: true }) : openPurchaseForm({ entry: true });
+  if (kind === 'send') return openSendForm({ entry: true });
   if (kind === 'order') { openOrderForm(null); return addBizChips('order'); }
   if (kind === 'ad') { openAdSpend(); return addBizChips('ad'); }
   if (kind === 'salary') return openSalaryPick();
-  if (kind === 'settle') return openSettlePick(true);
-  openTxnForm({ kind, preset: { biz: true, for: 'business', wallet: defaultBizWallet() } });
+  if (kind === 'settle') return simple ? openSimpleSettlePick(true) : openSettlePick(true);
+  openTxnForm({ kind, preset: { biz: true, for: 'business', wallet: defaultBizWallet(), ...(kind === 'income' ? { cat: bizIncomeCat() } : {}) } });
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('[data-bizk]'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
@@ -6811,6 +6990,421 @@ ACT['biz-purchase'] = el => openPurchaseForm({ id: el.dataset.id || null, items:
 function purchaseRow(x) {
   const n = x.items.length;
   return html`<button class="li" data-act="biz-purchase" data-id="${x.id}">${icTile('package-plus', '#0e7490')}<span class="grow"><span class="t1 ellip" style="display:block">কেনা #${digits(x.no)} · ${n === 1 ? `${x.items[0].name} ×${digits(x.items[0].qty)}` : `${x.items[0].name} সহ ${digits(n)}টি পণ্য`}</span><span class="t2"><span>${fmtDate(x.date)}</span>${x.supplier ? html`<span>${x.supplier}</span>` : ''}${purchaseDue(x) ? html`<span class="badge warn">বাকি ${money(purchaseDue(x))}</span>` : ''}</span></span><span class="r amt">${money(purchaseTotal(x))}</span></button>`;
+}
+
+/* ---- 76d-biz-simple.js ---- */
+/* ================= Business panel, the simple way (সহজ হিসাব): memos, parcels in bulk, courier payments ================= */
+function bizModeChooser() {
+  return html`<section class="card mode-pick" style="margin-bottom:12px"><div class="card-h"><h2>কীভাবে হিসাব রাখবেন?</h2></div>
+    <p class="caption" style="margin:-4px 0 10px">পরে ব্যবসার Settings থেকে বদলানো যাবে; কোনো হিসাব মুছবে না।</p>
+    <div class="mode-opts">
+      <button data-act="biz-mode" data-v="simple">${icTile('receipt', '#0e7490')}<span class="grow"><b>সহজ হিসাব</b><span class="caption">মেমো ধরে মাল কেনা, কুরিয়ারে কয়টা পার্সেল কত টাকার, কুরিয়ার পেমেন্টে কত কাটল আর খরচ। মাস শেষে এক নজরে আয়।</span></span>${icon('right')}</button>
+      <button data-act="biz-mode" data-v="detail">${icTile('clipboard-list', '#6d28d9')}<span class="grow"><b>বিস্তারিত হিসাব</b><span class="caption">প্রতিটি অর্ডার, পণ্য, স্টক, গ্রাহক আর পণ্যভিত্তিক লাভ।</span></span>${icon('right')}</button>
+    </div></section>`;
+}
+ACT['biz-mode'] = el => {
+  const v = el.dataset.v; if (!['simple', 'detail'].includes(v) || B().prefs.mode === v) return;
+  if (commit(v === 'simple' ? 'সহজ হিসাব চালু হয়েছে' : 'বিস্তারিত হিসাব চালু হয়েছে', () => setBiz({ prefs: { ...B().prefs, mode: v } }), { undo: false })) { if (route().name === 'biz' && route().parts[1] !== 'settings') go('#/biz'); else render(); }
+};
+
+/* ---------- মাল কেনা: one memo at a time, fast enough for a market trip ---------- */
+function openMemoForm({ id = null, entry = false } = {}) {
+  if (!bizOn()) return;
+  const x = id ? memoById(id) : null; if (id && !x) { toast('এই মেমো পাওয়া যায়নি'); return; }
+  const debt0 = x && x.debt ? txById(x.debt) : null; const repaid = debt0 ? loanPaid(debt0) : 0;
+  const M = { shop: x ? x.shop : '', ref: x ? x.ref : '', amount: x ? amtVal(x.amount) : '', mode: x ? (x.paid >= x.amount ? 'paid' : x.paid > 0 ? 'part' : 'credit') : 'paid',
+    paid: x ? amtVal(x.paid) : '', wallet: x && x.wallet ? x.wallet : (defaultBizWallet() || state.settings.lastWallet), date: x ? x.date : today(), note: x ? x.note : '',
+    photo: x ? x.photo : '', newPhoto: '', saved: 0 };
+  const amt = v => { const s = String(v || '').trim(); if (!s) return 0; const r = evalAmount(s); return r.ok && r.value >= 0 ? r.value : NaN; };
+  const s = openSheet({ title: x ? `মেমো #${digits(x.no)} বদলান` : 'মাল কেনা (মেমো)', body: '<div id="mm-root"></div>', cls: 'txn-sheet',
+    footer: x ? `<button class="btn btn-ghost" data-mm="del" style="flex:0 0 auto;color:var(--expense)">${icon('trash')}মুছুন</button><button class="btn btn-primary" data-mm="save">${icon('check')}আপডেট করুন</button>`
+      : `<button class="btn btn-secondary" data-mm="next">Save ও পরের মেমো</button><button class="btn btn-primary" data-mm="save">${icon('check')}Save করুন</button>`,
+    onMount: m => { draw(m); bind(m); centerChips(m); } });
+  function dayLine() {
+    const list = (B().memos || []).filter(y => y.date === M.date && (!x || y.id !== x.id));
+    return list.length ? `${M.date === today() ? 'আজ' : fmtDate(M.date)} এ পর্যন্ত <b class="num">${digits(list.length)}টি মেমো · ${esc(fmtAmt(sum(list, y => y.amount)))}</b>${sum(list, memoDue) ? ` (বাকি ${esc(fmtAmt(sum(list, memoDue)))})` : ''}` : `${M.date === today() ? 'আজকের' : fmtDate(M.date) + '-এর'} প্রথম মেমো`;
+  }
+  function draw(m) {
+    const shops = knownShops2().slice(0, 8);
+    $('#mm-root', m).innerHTML = `${!x && entry ? bizChips('buy') : ''}
+      <p class="notice mm-day" id="mm-day" style="margin-bottom:12px">${icon('receipt', 'sm')} <span>${dayLine()}</span></p>
+      <div class="field"><label for="mm-s">দোকান / সাপ্লায়ার</label><input class="input" id="mm-s" list="mm-sl" value="${esc(M.shop)}" maxlength="60" placeholder="যেমন মেসার্স রহমান ক্লথ" autocomplete="off"><datalist id="mm-sl">${knownShops2().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+        ${shops.length ? `<div class="chips scroll" style="margin-top:6px">${shops.map(n => `<button type="button" class="chip" aria-pressed="${M.shop === n}" data-mm="shop" data-v="${esc(n)}">${icon('store', 'sm')}${esc(n)}</button>`).join('')}</div>` : ''}<div class="err" data-err="s"></div></div>
+      <div class="two"><div class="field"><label for="mm-a">মেমোর মোট টাকা</label><input class="input num amount-input" id="mm-a" inputmode="decimal" value="${esc(M.amount)}" placeholder="৳0"><div class="err" data-err="a"></div></div>
+        <div class="field"><label for="mm-r">মেমো নম্বর (ঐচ্ছিক)</label><input class="input" id="mm-r" value="${esc(M.ref)}" maxlength="40" placeholder="যেমন ১২৩৪"></div></div>
+      <div class="field"><span class="label">টাকা কীভাবে</span><div class="seg" role="group" aria-label="টাকা কীভাবে">${[['paid', 'পুরো নগদ'], ['part', 'কিছু নগদ'], ['credit', 'পুরো বাকি']].map(([k, l]) => `<button type="button" data-mm="mode" data-v="${k}" aria-pressed="${M.mode === k}">${l}</button>`).join('')}</div></div>
+      ${M.mode === 'part' ? `<div class="field"><label for="mm-p">এখন কত দিলেন</label><input class="input num" id="mm-p" inputmode="decimal" value="${esc(M.paid)}" placeholder="0"><div class="err" data-err="p"></div></div>` : ''}
+      <p class="caption mm-due" id="mm-due"></p>
+      ${M.mode !== 'credit' ? `<div class="field"><label for="mm-w">কোন Wallet থেকে</label>${walletSelect('mm-w', M.wallet)}</div>` : ''}
+      ${repaid ? `<p class="notice" style="margin-bottom:12px">এই মেমোর বাকি থেকে ${esc(fmtAmt(repaid))} শোধ হয়েছে; বাকি এর কম করা যাবে না।</p>` : ''}
+      <div class="field"><span class="label">মেমোর ছবি (ঐচ্ছিক)</span><div class="mm-photo" id="mm-ph"></div><input type="file" id="mm-file" accept="image/*" capture="environment" hidden><div class="err" data-err="ph"></div></div>
+      <div class="two">${dateField('mm-d', M.date)}<div class="field"><label for="mm-n">নোট (ঐচ্ছিক)</label><input class="input" id="mm-n" value="${esc(M.note)}" maxlength="200" placeholder="যেমন থ্রি-পিস ২০টি"></div></div>
+      <div class="err" data-err="g"></div>`;
+    dueUpd(m); photoDraw(m);
+  }
+  function dueUpd(m) {
+    const a = amt(M.amount) || 0, p = M.mode === 'paid' ? a : M.mode === 'credit' ? 0 : (amt(M.paid) || 0);
+    $('#mm-due', m).innerHTML = a && M.mode !== 'paid' ? `${esc(M.shop.trim() || 'দোকানের')}${M.shop.trim() ? '-এর' : ''} কাছে বাকি থাকবে <b class="num">${esc(fmtAmt(Math.max(0, a - p)))}</b>; "দেনা-পাওনা"য় উঠবে।` : '';
+  }
+  async function photoDraw(m) {
+    const box = $('#mm-ph', m); const src = M.newPhoto || (M.photo ? await bizPhotoGet(M.photo) : '');
+    box.innerHTML = src ? `<button type="button" class="mm-thumb" data-mm="view" aria-label="ছবি বড় করে দেখুন"><img src="${esc(src)}" alt="মেমোর ছবি"></button><span class="grow"></span><button type="button" class="btn btn-ghost" data-mm="photo">${icon('camera')}বদলান</button><button type="button" class="btn btn-ghost" data-mm="nophoto" style="color:var(--expense)">${icon('trash')}বাদ দিন</button>`
+      : `<button type="button" class="btn btn-secondary" data-mm="photo" style="width:100%">${icon('camera')}মেমোর ছবি তুলুন</button>`;
+  }
+  function bind(m) {
+    m.addEventListener('input', e => {
+      const t = e.target; if (t.id === 'mm-s') { M.shop = t.value; errAt(m, 's', ''); } if (t.id === 'mm-a') { M.amount = t.value; errAt(m, 'a', ''); } if (t.id === 'mm-p') { M.paid = t.value; errAt(m, 'p', ''); }
+      if (t.id === 'mm-r') M.ref = t.value; if (t.id === 'mm-n') M.note = t.value; dueUpd(m);
+    });
+    m.addEventListener('change', async e => {
+      const t = e.target; if (t.id === 'mm-w') M.wallet = t.value; if (t.id === 'mm-d') { M.date = t.value || today(); $('#mm-day span', m).innerHTML = dayLine(); }
+      if (t.id === 'mm-file') { try { if (t.files[0]) { M.newPhoto = await readMemoPhoto(t.files[0]); s.dirty = true; photoDraw(m); } } catch (err) { errAt(m, 'ph', err.userMessage || 'ছবিটি নেওয়া যায়নি'); } t.value = ''; }
+    });
+    m.addEventListener('click', async e => {
+      const b = e.target.closest('[data-mm]'); if (!b) return; const a = b.dataset.mm;
+      if (a === 'mode') { M.mode = b.dataset.v; draw(m); }
+      else if (a === 'shop') { M.shop = M.shop === b.dataset.v ? '' : b.dataset.v; draw(m); }
+      else if (a === 'photo') $('#mm-file', m).click();
+      else if (a === 'nophoto') { M.newPhoto = ''; M.photo = ''; s.dirty = true; photoDraw(m); }
+      else if (a === 'view') viewPhoto(M.newPhoto || await bizPhotoGet(M.photo));
+      else if (a === 'save' || a === 'next') save(m, a === 'next');
+      else if (a === 'del') del();
+    });
+  }
+  async function save(m, next) {
+    clearErrs(m);
+    const a = amt(M.amount); if (Number.isNaN(a) || a <= 0) { errAt(m, 'a', 'মেমোর মোট টাকা দিন'); $('#mm-a', m).focus(); return; }
+    const paid = M.mode === 'paid' ? a : M.mode === 'credit' ? 0 : amt(M.paid);
+    if (M.mode === 'part' && (Number.isNaN(paid) || paid <= 0 || paid >= a)) return errAt(m, 'p', `০-এর বেশি আর ${fmtAmt(a)}-এর কম দিন`);
+    const due = a - paid, shop = M.shop.trim().slice(0, 60);
+    if (due > 0 && !shop) { errAt(m, 's', 'বাকি থাকলে দোকানের নাম দিন'); $('#mm-s', m).focus(); return; }
+    const sp = shop ? partyOf(shop) : null;
+    if (due > 0 && sp && !sp.biz) return errAt(m, 's', `"${shop}" ব্যক্তিগত হিসাবের নাম; অন্য নাম দিন বা তার তথ্যে "ব্যবসার হিসাব" চালু করুন`);
+    if (repaid && due < repaid) return errAt(m, 'g', `এই বাকি থেকে ${fmtAmt(repaid)} শোধ হয়েছে; বাকি এর কম হতে পারে না`);
+    const w = M.mode === 'credit' ? '' : (($('#mm-w', m) || {}).value || M.wallet);
+    if (paid > 0 && !walletById(w)) return errAt(m, 'g', 'একটি Wallet বেছে নিন');
+    let photo = M.photo;
+    if (M.newPhoto) { try { photo = uid('ph'); await bizPhotoPut(photo, M.newPhoto); } catch (err) { return errAt(m, 'ph', err.userMessage || 'ছবি রাখা যায়নি; ছবি বাদ দিয়ে আবার চেষ্টা করুন'); } }
+    const date = isYmd(M.date) ? M.date : today(), note = M.note.trim(), ref = M.ref.trim();
+    const ok = commit(x ? 'মেমো আপডেট হয়েছে' : `মেমো সংরক্ষিত: ${fmtAmt(a)}`, () => {
+      const mid = x ? x.id : uid('mm'), no = x ? x.no : B().mseq;
+      const what = `মেমো #${no}${shop ? ': ' + shop : ''}${ref ? ' (' + ref + ')' : ''}`;
+      const rec = { id: mid, no, date, shop, ref, amount: a, paid, wallet: paid > 0 ? w : '', txn: x ? x.txn : '', debt: x ? x.debt : '', photo, note };
+      if (paid > 0) { if (rec.txn && txById(rec.txn)) updateTxn(rec.txn, { amount: paid, wallet: w, date, note: what }); else rec.txn = bizTxn({ kind: 'expense', amount: paid, wallet: w, date, note: what, memo: mid, cat: bizExpCat('biz_product') }).id; }
+      else if (rec.txn) { if (txById(rec.txn)) removeTxns([rec.txn]); rec.txn = ''; }
+      if (due > 0) {
+        if (!partyOf(shop)) upsertParty(shop, { type: 'supplier', biz: true });
+        if (rec.debt && txById(rec.debt)) updateTxn(rec.debt, { amount: due, person: shop, date, note: what });
+        else rec.debt = addTxn({ kind: 'borrow', person: shop, amount: due, noWallet: true, deal: 'goods', date, note: what, memo: mid }).id;
+      } else if (rec.debt) { if (txById(rec.debt)) removeTxns([rec.debt]); rec.debt = ''; }
+      const all = B().memos || [];
+      setBiz({ memos: x ? all.map(y => y.id === mid ? cleanMemo(rec) : y) : [cleanMemo(rec), ...all], mseq: x ? B().mseq : no + 1 });
+      if (paid > 0) state.settings.lastWallet = w;
+    });
+    if (!ok) return;
+    savedPulse();
+    if (next && !x) { M.saved++; Object.assign(M, { shop: '', ref: '', amount: '', paid: '', note: '', photo: '', newPhoto: '' }); s.dirty = false; draw(m); setTimeout(() => { const f = $('#mm-s', m); f && f.focus(); }, 30); }
+    else closeSheet(s);
+  }
+  async function del() {
+    if (repaid) { toast(`এই মেমোর বাকি থেকে ${fmtAmt(repaid)} শোধ হয়েছে; আগে দোকানের পাতা থেকে সেই শোধ মুছুন।`, { ms: 6000 }); return; }
+    const parts = [];
+    if (x.paid && walletById(x.wallet)) parts.push(`${walletById(x.wallet).name}-এ ${fmtAmt(x.paid)} ফিরবে`);
+    if (memoDue(x)) parts.push(`${x.shop}-এর কাছে ${fmtAmt(memoDue(x))} বাকি মুছে যাবে`);
+    if (!(await confirmDialog({ title: `মেমো #${digits(x.no)} মুছবেন?`, text: (parts.join('; ') || 'মেমোটি তালিকা থেকে মুছে যাবে') + '।', ok: 'মুছুন', danger: true }))) return;
+    if (commit('মেমো মুছে ফেলা হয়েছে', () => { removeTxns([x.txn, x.debt].filter(t => t && txById(t))); setBiz({ memos: (B().memos || []).filter(y => y.id !== x.id) }); })) { closeSheet(s); buzz(16); }
+  }
+}
+function viewPhoto(src) {
+  if (!src) { toast('ছবিটি এই ফোনে পাওয়া যায়নি'); return; }
+  openSheet({ title: 'মেমোর ছবি', wide: true, body: `<img class="mm-full" src="${esc(src)}" alt="মেমোর ছবি">` });
+}
+ACT['memo-open'] = el => openMemoForm({ id: el.dataset.id });
+ACT['memo-photo'] = async el => viewPhoto(await bizPhotoGet(el.dataset.ph));
+function memoRow(x) {
+  return html`<div class="li memo-row"><button class="grow memo-main" data-act="memo-open" data-id="${x.id}">${icTile('receipt', '#0e7490')}<span class="grow"><span class="t1 ellip" style="display:block">${x.shop || 'দোকানের নাম নেই'}${x.ref ? html` <span class="faint">· ${x.ref}</span>` : ''}</span><span class="t2"><span>মেমো #${digits(x.no)}</span>${memoDue(x) ? html`<span class="badge warn">বাকি ${money(memoDue(x))}</span>` : html`<span class="badge inc">নগদ</span>`}${x.note ? html`<span class="faint ellip">${x.note}</span>` : ''}</span></span><span class="r amt">${money(x.amount)}</span></button>${x.photo ? html`<button class="icon-btn" data-act="memo-photo" data-ph="${x.photo}" aria-label="মেমো #${digits(x.no)}-এর ছবি">${icon('image')}</button>` : ''}</div>`;
+}
+/** All memos of a month, day by day: what was bought each day, and from whom. */
+let SIMPLE_LIMIT = 150; // long lists show this many rows first; "আরও দেখুন" adds more
+ACT['simple-more'] = () => { SIMPLE_LIMIT += 300; render(); };
+let simplePage = '';
+function simpleLimitFor(r) { const k = r.name + '/' + (r.parts[1] || '') + '/' + (r.parts[2] || '') + '/' + (r.q.m || ''); if (k !== simplePage) { simplePage = k; SIMPLE_LIMIT = 150; } }
+const moreBtn = n => n > 0 ? html`<div style="text-align:center;margin-top:12px"><button class="btn btn-secondary" data-act="simple-more">আরও দেখুন (${digits(n)}টি বাকি)</button></div>` : '';
+function viewBizMemos(r) {
+  simpleLimitFor(r);
+  const mk = /^\d{4}-\d{2}$/.test(r.q.m || '') ? r.q.m : monthKey(today());
+  const all = (B().memos || []).filter(x => monthKey(x.date) === mk).sort((a, b) => b.date.localeCompare(a.date) || b.no - a.no);
+  const list = all.slice(0, SIMPLE_LIMIT);
+  const days = groupBy(list, x => x.date);
+  const next = shiftMonth(mk, 1), canNext = monthStart(next) <= today();
+  return html`${topbar('মাল কেনার মেমো', { sub: fmtMonth(mk) })}
+  <div class="page">
+    <div class="pnav"><a class="icon-btn" href="#/biz/memos?m=${shiftMonth(mk, -1)}" aria-label="আগের মাস">${icon('left')}</a><span class="pnav-label" style="pointer-events:none">${icon('calendar-days', 'sm')}<span>${fmtMonth(mk)}</span></span>${canNext ? html`<a class="icon-btn" href="#/biz/memos?m=${next}" aria-label="পরের মাস">${icon('right')}</a>` : html`<span class="icon-btn" aria-hidden="true"></span>`}</div>
+    <div class="kpi-grid" style="margin-bottom:12px">
+      <div class="card kpi-card"><span class="row">${icTile('receipt', '#0e7490', 'sm')}<span class="label">এ মাসে মাল কেনা</span></span><span class="amt">${moneyCount(sum(all, x => x.amount))}</span><span class="caption">${digits(all.length)}টি মেমো</span></div>
+      <div class="card kpi-card"><span class="row">${icTile('handshake', '#dc2626', 'sm')}<span class="label">এ মাসের মেমোতে বাকি</span></span><span class="amt exp">${moneyCount(sum(all, memoDue))}</span><span class="caption">মোট দোকানের বাকি ${money(bizDues().pay)}</span></div>
+    </div>
+    <button class="btn btn-primary add-new" data-act="biz-entry" data-kind="buy">${icon('plus')}মেমো লিখুন</button>
+    ${list.length ? html`${[...days].map(([d, xs]) => { const dayAll = all.filter(x => x.date === d); return html`<div class="day-h"><span>${fmtDay(d)}</span><span class="num">${digits(dayAll.length)}টি মেমো · ${money(sum(dayAll, x => x.amount))}</span></div><div class="list">${xs.map(memoRow)}</div>`; })}${moreBtn(all.length - list.length)}`
+      : html`<div class="card">${emptyBlock('list', 'এ মাসে কোনো মেমো নেই', 'বাজারে মাল কিনলে প্রতিটি দোকানের মেমোর মোট টাকা লিখুন; দিন শেষে কত টাকার মাল কিনলেন তা এখানে দেখাবে।')}</div>`}
+  </div>`;
+}
+
+/* ---------- কুরিয়ারে পাঠালাম: parcels handed over in bulk ---------- */
+function courierByName(n) { const k = String(n || '').trim().toLowerCase(); return k ? B().couriers.find(c => c.name.trim().toLowerCase() === k) || null : null; }
+function openSendForm({ id = null, entry = false, courier = '' } = {}) {
+  if (!bizOn()) return;
+  const x = id ? sendById(id) : null; if (id && !x) { toast('এই হিসাব পাওয়া যায়নি'); return; }
+  const cs = B().couriers.filter(c => !c.archived);
+  const c0 = x ? courierById(x.courier) : courier ? courierById(courier) : cs.length === 1 ? cs[0] : null;
+  const S = { name: c0 ? c0.name : '' };
+  const s = openSheet({ title: x ? 'পাঠানো পার্সেল বদলান' : 'কুরিয়ারে পাঠালাম', body: `${!x && entry ? bizChips('send') : ''}
+    <div class="field"><label for="sd-c">কোন কুরিয়ার</label><input class="input" id="sd-c" list="sd-cl" value="${esc(S.name)}" maxlength="60" placeholder="যেমন Steadfast" autocomplete="off"><datalist id="sd-cl">${cs.map(c => `<option value="${esc(c.name)}">`).join('')}</datalist>
+      ${cs.length ? `<div class="chips scroll" style="margin-top:6px">${cs.map(c => `<button type="button" class="chip" aria-pressed="${S.name === c.name}" data-sdc="${esc(c.name)}">${icon('truck', 'sm')}${esc(c.name)}</button>`).join('')}</div>` : ''}<div class="err" data-err="c"></div></div>
+    <div class="two"><div class="field"><label for="sd-n">কয়টি পার্সেল</label><input class="input num" id="sd-n" inputmode="numeric" value="${x ? esc(String(x.n)) : ''}" placeholder="0"><div class="err" data-err="n"></div></div>
+      <div class="field"><label for="sd-a">মোট কত টাকা তুলবে</label><input class="input num" id="sd-a" inputmode="decimal" value="${x ? esc(amtVal(x.amount)) : ''}" placeholder="৳0"><div class="err" data-err="a"></div></div></div>
+    <p class="hint" style="margin:-4px 0 12px">সব পার্সেলের COD মিলিয়ে (গ্রাহকের দেওয়া ডেলিভারি চার্জসহ) যত টাকা কুরিয়ার গ্রাহকের কাছ থেকে তুলবে।</p>
+    <p class="notice" id="sd-sum" style="margin-bottom:12px"></p>
+    <div class="two">${dateField('sd-d', x ? x.date : today())}<div class="field"><label for="sd-t">নোট (ঐচ্ছিক)</label><input class="input" id="sd-t" value="${x ? esc(x.note) : ''}" maxlength="200" placeholder="যেমন সকালের পার্সেল"></div></div>`,
+    footer: `${x ? `<button class="btn btn-ghost" data-sd="del" style="flex:0 0 auto;color:var(--expense)">${icon('trash')}মুছুন</button>` : ''}<button class="btn btn-primary" data-sd="save">${icon('check')}${x ? 'আপডেট করুন' : 'সংরক্ষণ'}</button>`,
+    onMount: m => {
+      centerChips(m);
+      const upd = () => {
+        const c = courierByName($('#sd-c', m).value); const a = readAmt(m, 'sd-a') || 0;
+        const cur = c ? ((courierDues().get(c.id) || {}).due || 0) - (x && x.courier === c.id ? x.amount : 0) : 0;
+        $('#sd-sum', m).innerHTML = c ? `${esc(c.name)}-এর কাছে পাওনা হবে <b class="num">${esc(fmtAmt(cur + a))}</b>${cur ? ` (আগের ${esc(fmtAmt(cur))} সহ)` : ''}` : $('#sd-c', m).value.trim() ? `নতুন কুরিয়ার "${esc($('#sd-c', m).value.trim())}" যোগ হবে; পাওনা হবে <b class="num">${esc(fmtAmt(a))}</b>` : 'কুরিয়ারের নাম দিন';
+      };
+      upd(); m.addEventListener('input', e => { if (e.target.id === 'sd-c') $$('[data-sdc]', m).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sdc === e.target.value))); upd(); });
+      m.addEventListener('click', async e => {
+        const cb = e.target.closest('[data-sdc]'); if (cb) { $('#sd-c', m).value = cb.dataset.sdc; $$('[data-sdc]', m).forEach(b => b.setAttribute('aria-pressed', String(b === cb))); upd(); return; }
+        const b = e.target.closest('[data-sd]'); if (!b) return;
+        if (b.dataset.sd === 'del') {
+          if (!(await confirmDialog({ title: 'মুছবেন?', text: `${digits(x.n)}টি পার্সেলের ${fmtAmt(x.amount)} কুরিয়ারের পাওনা থেকে বাদ যাবে।`, ok: 'মুছুন', danger: true }))) return;
+          if (commit('মুছে ফেলা হয়েছে', () => setBiz({ sends: (B().sends || []).filter(y => y.id !== x.id) }))) closeSheet(s); return;
+        }
+        clearErrs(m);
+        const name = $('#sd-c', m).value.trim().slice(0, 60); if (!name) return errAt(m, 'c', 'কুরিয়ারের নাম দিন');
+        const nRaw = String($('#sd-n', m).value).trim().replace(/[০-৯]/g, d => BN_DIGITS.indexOf(d)); const n = /^\d+$/.test(nRaw) ? parseInt(nRaw, 10) : NaN;
+        if (!(n > 0)) return errAt(m, 'n', 'পার্সেলের সংখ্যা দিন');
+        const a = readAmt(m, 'sd-a', true); if (Number.isNaN(a) || a <= 0) return errAt(m, 'a', 'মোট টাকা দিন');
+        const date = $('#sd-d', m).value || today(), note = $('#sd-t', m).value.trim();
+        if (commit(x ? 'আপডেট হয়েছে' : `${name}: ${digits(n)}টি পার্সেল, ${fmtAmt(a)} লেখা হয়েছে`, () => {
+          let c = courierByName(name); if (!c) { c = cleanCourier({ name }); setBiz({ couriers: [...B().couriers, c] }); }
+          const rec = cleanSend({ id: x ? x.id : uid('sd'), date, courier: c.id, n, amount: a, note });
+          setBiz({ sends: x ? (B().sends || []).map(y => y.id === x.id ? rec : y) : [rec, ...(B().sends || [])] });
+        })) { closeSheet(s); savedPulse(); }
+      });
+    } });
+}
+ACT['send-open'] = el => openSendForm({ id: el.dataset.id || null, courier: el.dataset.c || '' });
+
+/* ---------- কুরিয়ার পেমেন্ট, the simple way: cash received, what the courier kept, parcels that came back ---------- */
+function openSimpleSettlePick(entry = false) {
+  const due = [...courierDues().values()].filter(r => !r.c.archived && ((r.sent || 0) || (r.settled || 0) || r.due));
+  if (due.length === 1) { openSimpleSettle(due[0].c.id, { entry }); return; }
+  const s = openSheet({ title: 'কুরিয়ার পেমেন্ট', body: `${entry ? bizChips('settle') : ''}${due.length ? `<p class="caption" style="margin:4px 0 8px">কোন কুরিয়ার টাকা দিল?</p><div class="list">${due.map(r => `<button class="li" data-c="${esc(r.c.id)}">${icTile('truck', '#d97706')}<span class="grow"><span class="t1">${esc(r.c.name)}</span><span class="t2">পাওনা</span></span><span class="r amt">${esc(money(r.due))}</span></button>`).join('')}</div>`
+    : String(emptyBlock('list', 'কোনো কুরিয়ারে পার্সেল পাঠানো নেই', 'আগে "কুরিয়ারে পাঠালাম" লিখুন; তারপর পেমেন্ট এলে এখানে মেলাবেন।', `<button class="btn btn-primary" data-bizk="send">${icon('truck')}কুরিয়ারে পাঠালাম</button>`))}`,
+    onMount: m => { centerChips(m); m.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { closeSheet(s); openSimpleSettle(b.dataset.c); } }); } });
+}
+function openSimpleSettle(cid, { id = null, entry = false } = {}) {
+  const c = courierById(cid); if (!c) { toast('কুরিয়ার পাওয়া যায়নি'); return; }
+  const x = id ? settleById(id) : null;
+  const r = courierDues().get(cid) || { due: 0 }; const before = r.due + (x ? settleSimpleTotal(x) : 0);
+  const v = (k, sub) => x ? amtVal(sub ? x[k][sub] : x[k]) : '';
+  const s = openSheet({ title: `${c.name}: পেমেন্ট`, body: `${!x && entry ? bizChips('settle') : ''}
+    <p class="notice" style="margin-bottom:12px">${icon('truck', 'sm')} ${esc(c.name)}-এর কাছে ${x ? 'এই পেমেন্টের আগে' : 'এখন'} পাওনা <b class="num">${esc(fmtAmt(before))}</b></p>
+    <div class="field"><label for="sp-g">কত টাকা পেলাম (হাতে)</label><input class="input num amount-input" id="sp-g" inputmode="decimal" value="${esc(v('got'))}" placeholder="৳0"><div class="err" data-err="g"></div></div>
+    <span class="label">কুরিয়ার কত কাটল</span>
+    <div class="two"><label class="mini">ডেলিভারি চার্জ<input class="input num" id="sp-d" inputmode="decimal" value="${esc(v('chg', 'd'))}" placeholder="0"></label><label class="mini">COD / সিকিউরিটি চার্জ<input class="input num" id="sp-c" inputmode="decimal" value="${esc(v('chg', 'cod'))}" placeholder="0"></label></div>
+    <div class="two" style="margin-top:8px"><label class="mini">ফেরত চার্জ<input class="input num" id="sp-r" inputmode="decimal" value="${esc(v('chg', 'r'))}" placeholder="0"></label><label class="mini">অন্য কাটা<input class="input num" id="sp-o" inputmode="decimal" value="${esc(v('chg', 'o'))}" placeholder="0"></label></div>
+    <div class="two" style="margin-top:12px"><label class="mini">কয়টি পার্সেলের টাকা (ঐচ্ছিক)<input class="input num" id="sp-n" inputmode="numeric" value="${x && x.n ? esc(String(x.n)) : ''}" placeholder="0"></label><span></span></div>
+    <span class="label" style="display:block;margin-top:12px">ফেরত এলো (ঐচ্ছিক)</span>
+    <div class="two"><label class="mini">কয়টি পার্সেল<input class="input num" id="sp-rn" inputmode="numeric" value="${x && x.ret.n ? esc(String(x.ret.n)) : ''}" placeholder="0"></label><label class="mini">কত টাকার (COD)<input class="input num" id="sp-ra" inputmode="decimal" value="${esc(v('ret', 'amt'))}" placeholder="0"></label></div>
+    <p class="hint" style="margin-top:4px">ফেরত মাল ভালো থাকলে আবার বিক্রি করলে তখন বিক্রিতে উঠবে; এর কেনা দাম আগেই মাল কেনায় ধরা আছে।</p>
+    <div class="err" data-err="v"></div>
+    <p class="notice" id="sp-sum" style="margin:12px 0"></p>
+    <div class="two"><div class="field"><label for="sp-w">কোন Wallet-এ</label>${walletSelect('sp-w', x && x.wallet ? x.wallet : defaultBizWallet())}</div>${dateField('sp-dt', x ? x.date : today())}</div>
+    <div class="field"><label for="sp-t">নোট (ঐচ্ছিক)</label><input class="input" id="sp-t" value="${x ? esc(x.note) : ''}" maxlength="200" placeholder="যেমন ইনভয়েস নম্বর"></div>`,
+    footer: `${x ? `<button class="btn btn-ghost" data-sp="del" style="flex:0 0 auto;color:var(--expense)">${icon('trash')}মুছুন</button>` : ''}<button class="btn btn-primary" data-sp="save">${icon('check')}${x ? 'আপডেট করুন' : 'পেমেন্ট সংরক্ষণ'}</button>`,
+    onMount: m => {
+      centerChips(m);
+      const num = id2 => { const t = String($('#' + id2, m).value).trim().replace(/[০-৯]/g, d => BN_DIGITS.indexOf(d)); return t ? (/^\d+$/.test(t) ? parseInt(t, 10) : NaN) : 0; };
+      const read = () => ({ got: readAmt(m, 'sp-g'), chg: { d: readAmt(m, 'sp-d'), cod: readAmt(m, 'sp-c'), r: readAmt(m, 'sp-r'), o: readAmt(m, 'sp-o') }, n: num('sp-n'), ret: { n: num('sp-rn'), amt: readAmt(m, 'sp-ra') } });
+      const upd = () => {
+        const q = read(); const bad = [q.got, q.chg.d, q.chg.cod, q.chg.r, q.chg.o, q.ret.amt, q.n, q.ret.n].some(Number.isNaN);
+        if (bad) { $('#sp-sum', m).textContent = 'অঙ্কগুলো সংখ্যায় লিখুন'; return; }
+        const ch = q.chg.d + q.chg.cod + q.chg.r + q.chg.o, done = q.got + ch + q.ret.amt, left = before - done;
+        $('#sp-sum', m).innerHTML = `এই পেমেন্টে মিটল <b class="num">${esc(fmtAmt(done))}</b> (হাতে ${esc(fmtAmt(q.got))}${ch ? ` + চার্জ ${esc(fmtAmt(ch))}` : ''}${q.ret.amt ? ` + ফেরত ${esc(fmtAmt(q.ret.amt))}` : ''})<br>${left >= 0 ? `কুরিয়ারের কাছে বাকি থাকবে <b class="num">${esc(fmtAmt(left))}</b>` : `<span class="exp">পাওনার চেয়ে ${esc(fmtAmt(-left))} বেশি মিলছে; পাঠানো পার্সেল লেখা বাকি থাকলে আগে সেটা লিখুন।</span>`}`;
+      };
+      upd(); m.addEventListener('input', upd);
+      m.addEventListener('click', async e => {
+        const b = e.target.closest('[data-sp]'); if (!b) return;
+        if (b.dataset.sp === 'del') {
+          if (!(await confirmDialog({ title: 'পেমেন্ট মুছবেন?', text: `${x.got ? `${(walletById(x.wallet) || {}).name || 'Wallet'} থেকে ${fmtAmt(x.got)} কমবে; ` : ''}কুরিয়ারের পাওনা আবার ${fmtAmt(settleSimpleTotal(x))} বাড়বে।`, ok: 'মুছুন', danger: true }))) return;
+          if (commit('পেমেন্ট মুছে ফেলা হয়েছে', () => { if (x.txn && txById(x.txn)) removeTxns([x.txn]); setBiz({ settles: B().settles.filter(y => y.id !== x.id) }); })) closeSheet(s); return;
+        }
+        clearErrs(m); const q = read();
+        if ([q.got, q.chg.d, q.chg.cod, q.chg.r, q.chg.o, q.ret.amt, q.n, q.ret.n].some(Number.isNaN)) return errAt(m, 'v', 'অঙ্কগুলো সংখ্যায় লিখুন');
+        const ch = q.chg.d + q.chg.cod + q.chg.r + q.chg.o;
+        if (!(q.got + ch + q.ret.amt > 0)) return errAt(m, 'g', 'কত টাকা পেলেন বা কুরিয়ার কত কাটল তা লিখুন');
+        const w = $('#sp-w', m).value; if (q.got > 0 && !walletById(w)) return errAt(m, 'g', 'একটি Wallet বেছে নিন');
+        const date = $('#sp-dt', m).value || today(), note = $('#sp-t', m).value.trim();
+        if (commit(x ? 'পেমেন্ট আপডেট হয়েছে' : `${c.name}-এর পেমেন্ট ${fmtAmt(q.got)} লেখা হয়েছে`, () => {
+          const sid = x ? x.id : uid('s'); let txn = x ? x.txn : '';
+          const what = `${c.name}: কুরিয়ার পেমেন্ট${q.n ? ` (${q.n}টি পার্সেল)` : ''}`;
+          if (q.got > 0) { if (txn && txById(txn)) updateTxn(txn, { amount: q.got, wallet: w, date, note: what }); else txn = bizTxn({ kind: 'income', amount: q.got, wallet: w, date, note: what, settle: sid }).id; }
+          else if (txn) { if (txById(txn)) removeTxns([txn]); txn = ''; }
+          const rec = cleanSettle({ id: sid, simple: true, courier: cid, date, wallet: q.got > 0 ? w : '', exp: q.got, got: q.got, chg: q.chg, n: q.n, ret: q.ret, txn, note });
+          setBiz({ settles: x ? B().settles.map(y => y.id === sid ? rec : y) : [rec, ...B().settles] });
+          if (q.got > 0) state.settings.lastWallet = w;
+        })) { closeSheet(s); savedPulse(); }
+      });
+    } });
+}
+ACT['sp-open'] = el => { const st = settleById(el.dataset.id); if (st) openSimpleSettle(st.courier, { id: st.id }); };
+ACT['sp-new'] = el => openSimpleSettle(el.dataset.c);
+
+/* ---------- couriers, the simple way: one running account per courier ---------- */
+function viewBizCouriersSimple() {
+  const dues = courierDues(); const cs = B().couriers.filter(c => !c.archived);
+  return html`${topbar('কুরিয়ার')}
+  <div class="page">
+    <div class="dtiles" style="margin-bottom:12px"><div class="dtile" style="--c:#059669"><span class="row">${icTile('hand-coins', '#059669', 'sm')}<span class="label">সব কুরিয়ারের কাছে পাওনা</span></span><span class="amt">${moneyCount(totalCourierDue())}</span></div></div>
+    <div class="bquick" style="margin:0 0 12px"><button class="btn btn-primary" data-act="biz-entry" data-kind="send">${icon('truck')}কুরিয়ারে পাঠালাম</button><button class="btn btn-secondary" data-act="biz-entry" data-kind="settle">${icon('banknote')}পেমেন্ট নিলাম</button></div>
+    ${cs.length ? html`<div class="list">${cs.map(c => { const r = dues.get(c.id) || { due: 0 }; return html`<a class="li" href="#/biz/courier/${c.id}">${icTile('truck', '#d97706')}<span class="grow"><span class="t1">${c.name}</span><span class="t2">${r.sentN ? html`<span>${digits(r.sentN)}টি পার্সেল পাঠানো</span>` : html`<span class="faint">এখনও পাঠানো নেই</span>`}</span></span><span class="r amt">${money(r.due)}</span></a>`; })}</div>`
+      : html`<div class="card">${emptyBlock('list', 'কোনো কুরিয়ার নেই', '"কুরিয়ারে পাঠালাম" লিখলে কুরিয়ারের নাম দিলেই যোগ হয়ে যাবে।')}</div>`}
+    <button class="btn btn-ghost" style="margin-top:10px" data-act="biz-courier-edit">${icon('plus')}নতুন কুরিয়ার</button>
+  </div>`;
+}
+function viewBizCourierSimple(id) {
+  simpleLimitFor(route());
+  const c = courierById(id); if (!c) return html`${topbar('কুরিয়ার', { back: '#/biz/couriers' })}<div class="page"><div class="card">${emptyBlock('search', 'কুরিয়ার পাওয়া যায়নি', '')}</div></div>`;
+  const r = courierDues().get(id) || { due: 0 };
+  const rows = [
+    ...(B().sends || []).filter(x => x.courier === id).map(x => ({ d: x.date, k: 'send', x, v: x.amount })),
+    ...B().settles.filter(s => s.simple && s.courier === id).map(x => ({ d: x.date, k: 'pay', x, v: -settleSimpleTotal(x) })),
+  ].sort((a, b) => b.d.localeCompare(a.d));
+  const shown = rows.slice(0, SIMPLE_LIMIT);
+  return html`${topbar(c.name, { sub: 'কুরিয়ারের হিসাব', back: '#/biz/couriers', actions: `<button class="icon-btn" data-act="biz-courier-edit" data-id="${esc(c.id)}" aria-label="কুরিয়ারের তথ্য">${icon('edit')}</button>` })}
+  <div class="page">
+    <section class="card"><div class="pl-big ${r.due >= 0 ? 'inc' : 'exp'}"><span class="label">${esc(c.name)}-এর কাছে পাওনা</span><b class="amt">${moneyCount(r.due)}</b></div>
+      <dl class="kv"><dt>মোট পাঠানো</dt><dd class="num">${digits(r.sentN || 0)}টি পার্সেল · ${money(r.sent || 0)}</dd><dt>পেমেন্টে মিটেছে</dt><dd class="num">${money(r.settled || 0)}</dd>${c.openDue ? html`<dt>শুরুর আগের পাওনা</dt><dd class="num">${money(c.openDue)}</dd>` : ''}</dl>
+      <div class="bquick" style="margin-top:12px"><button class="btn btn-secondary" data-act="send-open" data-c="${c.id}">${icon('truck')}পাঠালাম</button><button class="btn btn-primary" data-act="sp-new" data-c="${c.id}">${icon('banknote')}পেমেন্ট নিলাম</button></div></section>
+    <div class="sec-h" style="margin-top:14px"><h2>হিসাব</h2></div>
+    ${rows.length ? html`<div class="list">${shown.map(e => e.k === 'send'
+      ? html`<button class="li" data-act="send-open" data-id="${e.x.id}">${icTile('truck', '#d97706')}<span class="grow"><span class="t1">${digits(e.x.n)}টি পার্সেল পাঠানো</span><span class="t2"><span>${fmtDate(e.d)}</span>${e.x.note ? html`<span class="faint ellip">${e.x.note}</span>` : ''}</span></span><span class="r amt">+${money(e.v)}</span></button>`
+      : html`<button class="li" data-act="sp-open" data-id="${e.x.id}">${icTile('hand-coins', '#059669')}<span class="grow"><span class="t1">পেমেন্ট: হাতে ${money(e.x.got)}</span><span class="t2"><span>${fmtDate(e.d)}</span>${chgTotal(e.x) ? html`<span>চার্জ ${money(chgTotal(e.x))}</span>` : ''}${e.x.ret.n || e.x.ret.amt ? html`<span class="badge warn">ফেরত ${digits(e.x.ret.n)}টি${e.x.ret.amt ? ' · ' + fmtAmt(e.x.ret.amt) : ''}</span>` : ''}</span></span><span class="r amt inc">−${money(-e.v)}</span></button>`)}</div>${moreBtn(rows.length - shown.length)}`
+      : html`<div class="card">${emptyBlock('list', 'এখনও কোনো হিসাব নেই', 'পার্সেল পাঠালে আর পেমেন্ট এলে এখানে তারিখ ধরে থাকবে।')}</div>`}
+  </div>`;
+}
+
+/* ---------- dashboard and report, the simple way ---------- */
+function bizSimpleSeries(endKey, n = 6) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) { const k = shiftMonth(endKey, -i); const p = bizSimplePnl(monthStart(k), monthEnd(k)); out.push({ key: k, income: p.sales, expense: p.buy + p.expense + p.chg, net: p.net }); }
+  return out;
+}
+function viewBizDashSimple() {
+  const b = B(), t0 = today(), mk = monthKey(t0);
+  const p = bizSimplePnl(monthStart(mk), monthEnd(mk));
+  const bw = [...bizWalletIds()].map(walletById).filter(w => w && !w.archived);
+  const cash = sum(bw, w => walletBalance(w.id));
+  const todayMemos = (b.memos || []).filter(x => x.date === t0), todaySends = (b.sends || []).filter(x => x.date === t0);
+  const dues = [...courierDues().values()].filter(r => !r.c.archived && r.due);
+  const dd = bizDues(); const ps = bizPosition();
+  const costRows = bizSimpleCostRows(p);
+  const ok = bizTxnTest(); const recentTx = state.txns.filter(ok).sort(byDateDesc).slice(0, 6);
+  const steps = [
+    [!!b.prefs.opened || b.couriers.some(c => c.openDue) || (state.parties || []).some(x => x.biz && openingTxn(x.name)), 'শুরুর ব্যালেন্স বসান', 'ব্যবসার Wallet-এ কত আছে, দোকানের বাকি আর কুরিয়ারের কাছে আগের পাওনা।', `<a class="btn btn-secondary" href="#/biz/opening">বসান</a>`],
+    [(b.memos || []).length > 0, 'প্রথম মেমো লিখুন', 'বাজার থেকে মাল কিনলে দোকানের মেমোর মোট টাকা।', `<button class="btn btn-secondary" data-act="biz-entry" data-kind="buy">লিখুন</button>`],
+    [(b.sends || []).length > 0, 'কুরিয়ারে পাঠানো লিখুন', 'কয়টা পার্সেল, সব মিলিয়ে কত টাকা তুলবে।', `<button class="btn btn-secondary" data-act="biz-entry" data-kind="send">লিখুন</button>`],
+  ];
+  const doneN = steps.filter(x => x[0]).length;
+  const line = (href, ic, color, label, val, extra = '') => html`<a class="li task" href="${href}">${icTile(ic, color, 'sm')}<span class="grow"><span class="t1">${label}</span>${extra ? html`<span class="t2">${extra}</span>` : ''}</span><span class="r amt">${val}</span></a>`;
+  return html`${topbar(b.prefs.name || 'ব্যবসা', { sub: fmtDay(t0) })}
+  <div class="page">
+    ${!b.prefs.mode ? bizModeChooser() : ''}
+    ${doneN < steps.length ? html`<details class="card bstart" ${doneN === 0 && b.prefs.mode ? 'open' : ''} style="margin-bottom:12px"><summary><span class="grow"><b>শুরু করুন</b><span class="caption">${digits(doneN)}/${digits(steps.length)} ধাপ হয়েছে</span></span><span class="bprog" aria-hidden="true"><i style="width:${Math.round(doneN / steps.length * 100)}%"></i></span>${icon('down', 'sm')}</summary>
+      <ol class="bsteps">${steps.map(([done, title, text, act], i) => html`<li class="bstep ${done ? 'done' : ''}"><span class="bstep-n">${done ? icon('check', 'sm') : digits(i + 1)}</span><span class="grow"><b>${title}</b><span class="caption">${text}</span></span>${done ? '' : raw(act)}</li>`)}</ol></details>` : ''}
+    <div class="grid g-12">
+    <section class="span-7" aria-label="ব্যবসার টাকা">
+      <div class="note">${raw(GUILLOCHE)}
+        <div class="top"><span class="seal" aria-hidden="true">৳</span><span class="lbl">ব্যবসার টাকা<b>${bw.length ? `${digits(bw.length)}টি Wallet মিলিয়ে` : 'ব্যবসার Wallet বাছাই করা নেই'}</b></span><button class="icon-btn" data-act="toggle-hide" aria-label="${state.settings.hide ? 'অঙ্ক দেখান' : 'অঙ্ক লুকান'}">${icon(state.settings.hide ? 'eyeOff' : 'eye')}</button></div>
+        <div class="row" style="align-items:flex-end;gap:10px"><div class="big grow amt">${bw.length ? moneyCount(cash) : html`<a class="note-link" href="#/biz/settings">Wallet বাছুন ${icon('right', 'sm')}</a>`}</div></div>
+        <div class="serial">${fmtMonth(mk)}</div>
+        <div class="split">
+          <div><span>এই মাসে বিক্রি</span><b class="amt">${moneyCount(p.sales)}</b></div>
+          <div><span>এই মাসে খরচ</span><b class="amt">${moneyCount(p.buy + p.expense + p.chg)}</b></div>
+          <div><span>${p.net >= 0 ? 'আয়' : 'ক্ষতি'}</span><b class="amt">${moneyCount(p.net, { sign: true })}</b></div>
+        </div>
+      </div>
+      <div class="quick" role="group" aria-label="দ্রুত যোগ করুন">${[['buy', 'মাল কেনা', 'receipt', '#0e7490'], ['send', 'কুরিয়ারে পাঠালাম', 'truck', '#d97706'], ['settle', 'কুরিয়ার পেমেন্ট', 'hand-coins', '#059669'], ['expense', 'খরচ', 'arrow-up-right', '#dc2626']].map(([k, l, ic, c]) => html`<button data-act="biz-entry" data-kind="${k}">${icTile(ic, c)}<span>${l}</span></button>`)}</div>
+    </section>
+    <section class="span-5">
+      <div class="card" style="padding:6px 12px"><div class="card-h" style="padding-top:8px"><h2>আজ</h2><a class="link-btn" href="#/biz/memos">মেমো ${icon('right', 'sm')}</a></div>
+        <div class="list flat">
+          ${line('#/biz/memos', 'receipt', '#0e7490', 'আজ মাল কেনা', money(sum(todayMemos, x => x.amount)), todayMemos.length ? `${digits(todayMemos.length)}টি মেমো${sum(todayMemos, memoDue) ? ' · বাকি ' + fmtAmt(sum(todayMemos, memoDue)) : ''}` : 'এখনও কোনো মেমো নেই')}
+          ${line('#/biz/couriers', 'truck', '#d97706', 'আজ কুরিয়ারে পাঠানো', money(sum(todaySends, x => x.amount)), todaySends.length ? `${digits(sum(todaySends, x => x.n))}টি পার্সেল` : 'এখনও পাঠানো নেই')}
+          ${line('#/biz/couriers', 'hand-coins', '#059669', 'কুরিয়ারের কাছে পাওনা', money(totalCourierDue()))}
+          ${line('#/biz/debts/supplier', 'handshake', '#dc2626', 'দোকান / সাপ্লায়ারের বাকি', money(dd.pay))}
+        </div></div>
+      ${dues.length ? html`<div class="sec-h" style="margin-top:12px"><h2>কুরিয়ারের পাওনা</h2></div><div class="list">${dues.map(r => html`<div class="li"><a class="grow row" style="gap:12px;text-decoration:none;color:inherit" href="#/biz/courier/${r.c.id}">${icTile('truck', '#d97706', 'sm')}<span class="grow"><span class="t1">${r.c.name}</span><span class="t2 num">${money(r.due)}</span></span></a><button class="btn btn-secondary" data-act="sp-new" data-c="${r.c.id}">পেমেন্ট</button></div>`)}</div>` : ''}
+      <div class="shortcuts" role="group" aria-label="ব্যবসার পাতা">${[['#/biz/report', 'chart-pie', 'রিপোর্ট'], ['#/biz/memos', 'receipt', 'মেমো'], ['#/biz/couriers', 'truck', 'কুরিয়ার'], ['#/biz/debts', 'handshake', 'দেনা-পাওনা']].map(([h, ic, l]) => html`<a href="${h}">${icon(ic)}<span>${l}</span></a>`)}</div>
+    </section>
+    <section class="card span-7"><div class="card-h"><h2>এই মাসের খরচ, ভাগ অনুযায়ী</h2><a class="link-btn" href="#/biz/report">রিপোর্ট ${icon('right', 'sm')}</a></div>
+      ${costRows.length ? donutChart(costRows, { total: sum(costRows, x => x.amount), center: 'এই মাসে খরচ' }) : emptyBlock('list', 'এই মাসে এখনও কোনো খরচ নেই', 'মেমো, খরচ বা কুরিয়ারের চার্জ লিখলে এখানে ভাগ অনুযায়ী দেখাবে।')}
+    </section>
+    <section class="card span-5"><div class="card-h"><h2>ব্যবসার অবস্থা</h2><a class="link-btn" href="#/biz/debts">দেনা-পাওনা ${icon('right', 'sm')}</a></div>
+      <div class="pl-big ${ps.net >= 0 ? 'inc' : 'exp'}"><span class="label">ব্যবসার মোট মূল্য (আজ)</span><b class="amt">${moneyCount(ps.net, { sign: true })}</b></div>
+      <div class="pl">${[[ps.hasWallets ? 'ব্যবসার Wallet-এ' : 'ব্যবসার Wallet (বাছাই করা নেই)', ps.cash, ''], ['কুরিয়ারের কাছে পাওনা', ps.courier, ''], ...(ps.stock ? [['স্টকের মূল্য (কেনা দামে)', ps.stock, '']] : []), ['অন্যদের কাছে পাওনা', ps.recv, 'inc'], ['দেনা (দোকান, ধার, লোন)', -ps.pay, 'exp']].map(([k, v, c]) => html`<div class="pl-row"><span>${k}</span><span class="num ${c}">${money(v, { sign: c === 'exp' })}</span></div>`)}</div>
+    </section>
+    <section class="card span-7"><div class="card-h"><h2>বিক্রি ও খরচ, গত ৬ মাস</h2><a class="link-btn" href="#/biz/report">রিপোর্ট ${icon('right', 'sm')}</a></div>${trendChart(bizSimpleSeries(mk, 6), ['বিক্রি', 'খরচ'])}</section>
+    <section class="span-5"><div class="sec-h"><h2>সাম্প্রতিক লেনদেন</h2><a class="link-btn" href="#/biz/txns">সব ${icon('right', 'sm')}</a></div>
+      ${recentTx.length ? html`<div class="list">${recentTx.map(t => txnRow(t, { date: true }))}</div>` : html`<div class="card">${emptyBlock('list', 'কোনো লেনদেন নেই', 'মেমো, খরচ বা কুরিয়ারের পেমেন্ট লিখলে এখানে দেখাবে।')}</div>`}
+    </section>
+    </div>
+  </div>`;
+}
+function viewBizReportSimple() {
+  const { from, to, label } = reportRange();
+  const p = bizSimplePnl(from, to);
+  const isDay = RP.period === 'day'; const noNext = RP.period !== 'custom' && nextIsFuture();
+  const owed = totalCourierDue(); const shopDue = bizDues().pay;
+  const costRows = bizSimpleCostRows(p);
+  const L = (k, v, cls = '', strong = false, sub = false) => html`<div class="pl-row ${strong ? 'strong' : ''} ${sub ? 'sub' : ''}"><span>${k}</span><span class="num ${cls}">${v}</span></div>`;
+  const minus = v => v ? '−' + money(v) : money(0);
+  const groups = (() => { const m = new Map(); for (const t of p.exp) m.set(t.cat || 'misc', (m.get(t.cat || 'misc') || 0) + t.amount); return [...m].sort((a, b) => b[1] - a[1]); })();
+  return html`${topbar('রিপোর্ট', { sub: label })}
+  <div class="page">
+    <div class="period-grid" role="group" aria-label="সময়কাল">${PERIODS.map(([k, l]) => html`<button aria-pressed="${periodPressed(k)}" data-act="rp-period" data-v="${k}">${l}</button>`)}</div>
+    <div class="pnav">${RP.period !== 'custom' ? html`<button class="icon-btn" data-act="rp-shift" data-v="-1" aria-label="আগের">${icon('left')}</button>` : ''}<button class="pnav-label" data-act="rp-pick" aria-label="${label}; অন্য তারিখ বেছে নিন">${icon(isDay ? 'calendar-1' : 'calendar-days', 'sm')}<span>${label}</span>${icon('chevron-down', 'sm')}</button>${RP.period !== 'custom' ? html`<button class="icon-btn" data-act="rp-shift" data-v="1" aria-label="পরের" ${noNext ? raw('disabled') : ''}>${icon('right')}</button>` : ''}</div>
+    <div class="kpi-grid">
+      <div class="card kpi-card"><span class="row">${icTile('shopping-bag', '#059669', 'sm')}<span class="label">বিক্রি</span></span><span class="amt inc">${moneyCount(p.sales)}</span></div>
+      <div class="card kpi-card"><span class="row">${icTile('arrow-up-right', '#dc2626', 'sm')}<span class="label">খরচ (মাল কেনাসহ)</span></span><span class="amt exp">${moneyCount(p.buy + p.expense + p.chg)}</span></div>
+      <div class="card kpi-card"><span class="row">${icTile('trending-up', p.net >= 0 ? '#059669' : '#dc2626', 'sm')}<span class="label">${p.net >= 0 ? 'আয়' : 'ক্ষতি'}</span></span><span class="amt ${p.net >= 0 ? 'inc' : 'exp'}">${moneyCount(p.net, { sign: true })}</span></div>
+      <div class="card kpi-card"><span class="row">${icTile('hand-coins', '#d97706', 'sm')}<span class="label">কুরিয়ারের কাছে পাওনা (এখন)</span></span><span class="amt">${moneyCount(owed)}</span></div>
+    </div>
+    <div class="grid g-12" style="margin-top:12px">
+      <section class="card span-7"><div class="card-h"><h2>হিসাব</h2></div><div class="pl">
+        ${L(`কুরিয়ার থেকে আদায়${p.delivN ? ` (${digits(p.delivN)}টি পার্সেল)` : ''}`, money(p.courierSales))}${p.direct ? L('সরাসরি বিক্রি ও অন্য আয়', money(p.direct)) : ''}
+        ${L('মোট বিক্রি', money(p.sales), 'inc', true)}
+        ${L(`মাল কেনা (${digits(p.memoN)}টি মেমো${p.purchN ? `, ${digits(p.purchN)}টি কেনা` : ''})`, minus(p.buy), 'exp')}
+        ${L('ব্যবসার খরচ', minus(p.expense), 'exp')}${groups.map(([id, v]) => L((catById('expense', id) || anyCat(id) || { label: 'অন্যান্য' }).label, money(v), '', false, true))}
+        ${L('কুরিয়ার চার্জ', minus(p.chg), 'exp')}${p.chgParts.d ? L('ডেলিভারি চার্জ', money(p.chgParts.d), '', false, true) : ''}${p.chgParts.cod ? L('COD / সিকিউরিটি চার্জ', money(p.chgParts.cod), '', false, true) : ''}${p.chgParts.r ? L('ফেরত চার্জ', money(p.chgParts.r), '', false, true) : ''}${p.chgParts.o ? L('অন্য কাটা', money(p.chgParts.o), '', false, true) : ''}
+        ${L(p.net >= 0 ? 'এই সময়ের আয়' : 'এই সময়ের ক্ষতি', money(p.net, { sign: true }), p.net >= 0 ? 'inc' : 'exp', true)}
+        ${owed ? html`${L('কুরিয়ারের কাছে পাওনা (এখনও আসেনি)', '+' + money(owed))}${L('পাওনা এলে মোট (চার্জ কাটার আগে)', money(p.net + owed, { sign: true }), p.net + owed >= 0 ? 'inc' : 'exp', true)}` : ''}
+      </div>
+      <p class="caption" style="margin-top:10px">কুরিয়ার যে পার্সেলের টাকা মিলিয়ে দিয়েছে সেগুলোই বিক্রি (হাতে পাওয়া টাকা + কুরিয়ারের কাটা চার্জ)। মাল কেনা গোনা হয় মেমোর দিনে; এ মাসে কেনা কিন্তু বিক্রি না হওয়া মাল তাই এ মাসের আয় থেকে কমে যায়।</p>
+      ${p.draw ? html`<p class="notice" style="margin-top:10px">এই সময়ে ব্যবসার Wallet থেকে নিজের বা পরিবারের জন্য নিয়েছেন <b class="num">${money(p.draw)}</b>। এটা ব্যবসার খরচ নয়।</p>` : ''}</section>
+      <section class="card span-5"><div class="card-h"><h2>কুরিয়ার ও দোকান</h2><a class="link-btn" href="#/biz/couriers">কুরিয়ার ${icon('right', 'sm')}</a></div>
+        <dl class="kv"><dt>এ সময়ে পাঠানো</dt><dd class="num">${digits(p.sentN)}টি পার্সেল · ${money(p.sentAmt)}</dd><dt>কুরিয়ার থেকে হাতে এসেছে</dt><dd class="num">${money(p.got)}</dd><dt>ফেরত এসেছে</dt><dd class="num">${digits(p.retN)}টি${p.retAmt ? ' · ' + money(p.retAmt) : ''}</dd><dt>কুরিয়ারের কাছে পাওনা (এখন)</dt><dd class="num">${money(owed)}</dd><dt>এ সময়ের মেমোতে বাকি</dt><dd class="num">${money(p.memoDue)}</dd><dt>দোকান / সাপ্লায়ারের মোট বাকি</dt><dd class="num">${money(shopDue)}</dd></dl></section>
+      <section class="card span-7"><div class="card-h"><h2>খরচ, ভাগ অনুযায়ী</h2></div>
+        ${costRows.length ? donutChart(costRows, { total: sum(costRows, x => x.amount), center: 'মোট খরচ' }) : emptyBlock('list', 'এই সময়ে কোনো খরচ নেই', 'মেমো, খরচ বা কুরিয়ারের চার্জ লিখলে এখানে দেখাবে।')}</section>
+      ${RP.period !== 'day' ? html`<section class="card span-5"><div class="card-h"><h2>বিক্রি ও খরচ, গত ১২ মাস</h2></div>${trendChart(bizSimpleSeries(to.slice(0, 7), 12), ['বিক্রি', 'খরচ'])}</section>` : ''}
+      <section class="span-12"><div class="sec-h"><h2>এই সময়ের ব্যবসার খরচ</h2><span class="caption num">${money(p.expense)}</span></div>
+        ${p.exp.length ? html`<div class="list">${p.exp.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 60).map(t => txnRow(t, { date: true }))}</div>` : html`<p class="caption">এই সময়ে ব্যবসার কোনো খরচ লেখা হয়নি। + চেপে "খরচ" লিখুন।</p>`}</section>
+    </div>
+  </div>`;
 }
 
 /* ---- 77-pdf.js ---- */
@@ -7042,10 +7636,10 @@ function autoFileDue() {
 let autoFileArmed = false;
 function armAutoFile() {
   if (autoFileArmed || !autoFileDue()) return; autoFileArmed = true;
-  document.addEventListener('click', function once() {
+  document.addEventListener('click', async function once() {
     document.removeEventListener('click', once, true); autoFileArmed = false;
     if (!autoFileDue()) return;
-    download(`MoneyManager_backup_${today()}.json`, exportBackupText());
+    download(`MoneyManager_backup_${today()}.json`, await exportBackupFull());
     state.settings.lastBackup = new Date().toISOString(); saveSettings();
     toast('আজকের Backup ফাইল নিজে থেকে download হয়েছে (Downloads ফোল্ডারে)', { ok: true, ms: 5000 });
   }, true);
@@ -7054,7 +7648,7 @@ ACT['set-auto-file'] = el => { state.settings.autoFile = el.dataset.v; saveSetti
 ACT['toggle-autosnap'] = () => { state.settings.autoSnap = state.settings.autoSnap === false; saveSettings(); if (state.settings.autoSnap) autoSnapshot(); render(); };
 /* ---------- 3. Share the backup file (Drive app, WhatsApp, email) ---------- */
 ACT['share-backup'] = async () => {
-  const blob = new Blob([exportBackupText()], { type: 'application/json' });
+  const blob = new Blob([await exportBackupFull()], { type: 'application/json' });
   try { if (await shareFile(`MoneyManager_backup_${today()}.json`, blob, 'Money Manager Backup')) { state.settings.lastBackup = new Date().toISOString(); saveSettings(); render(); toast('Backup পাঠানো হয়েছে', { ok: true }); } }
   catch (e) { toast('শেয়ার করা যায়নি; "Backup ফাইল নিন" দিয়ে ফাইল নিন', { error: true }); }
 };
@@ -7120,7 +7714,7 @@ async function gdFiles(folder) {
 /** Upload today's backup (one file per day, replaced if it exists); keep the latest 30 files. */
 async function gdUpload() {
   const cfg = gdCfg(); const folder = await gdFolder();
-  const name = `MoneyManager_backup_${today()}.json`; const body = exportBackupText();
+  const name = `MoneyManager_backup_${today()}.json`; const body = await exportBackupFull();
   const files = await gdFiles(folder); const same = files.find(f => f.name === name);
   if (same) await gdApi(`${GAPI}/upload/drive/v3/files/${same.id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body });
   else {
@@ -7368,6 +7962,7 @@ async function boot() {
   }
   if (biz) state.biz = biz;
   invalidate();
+  if (biz && !bizBroken) setTimeout(() => { bizPhotoCleanup().catch(() => { /* tidy-up only */ }); }, 8000);
   applyTheme();
   if (!location.hash) history.replaceState(null, '', '#/home');
   // open the panel that was in use last time (a home-screen shortcut still opens its own page)
