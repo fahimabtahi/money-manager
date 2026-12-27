@@ -12,14 +12,14 @@
   "theme_color": "#1E3F99",
   "categories": ["finance", "productivity"],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon-192.png?v=8.2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png?v=8.2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png?v=8.2", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png?v=8.2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "নতুন খরচ", "short_name": "খরচ", "url": "./#/home?add=expense", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "নতুন আয়", "short_name": "আয়", "url": "./#/home?add=income", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "রিপোর্ট", "short_name": "রিপোর্ট", "url": "./#/report", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "নতুন খরচ", "short_name": "খরচ", "url": "./#/home?add=expense", "icons": [{ "src": "icons/icon-192.png?v=8.2", "sizes": "192x192" }] },
+    { "name": "নতুন আয়", "short_name": "আয়", "url": "./#/home?add=income", "icons": [{ "src": "icons/icon-192.png?v=8.2", "sizes": "192x192" }] },
+    { "name": "রিপোর্ট", "short_name": "রিপোর্ট", "url": "./#/report", "icons": [{ "src": "icons/icon-192.png?v=8.2", "sizes": "192x192" }] }
   ]
 }
